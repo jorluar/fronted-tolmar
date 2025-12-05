@@ -1,0 +1,242 @@
+<div class="container-fluid">
+
+    <!-- start page title -->
+    <div class="bg-soft bg-info pdg">
+      <app-page-title title=" >> MANTENIMIENTO DE REQUISICIONES/TRASLADO DE PRODUCTOS <<" [breadcrumbItems]="breadCrumbItems"></app-page-title>
+    </div>
+    <!-- end page title -->  
+    <div class="row">
+        <div class="card">
+            <div class="card-body mb-30">
+                <h4 class="card-title"><i class="mdi mdi-book-edit"></i> ::. Complete los siguientes datos para crear una nueva requisición/traslado de productos .:: <i class="mdi mdi-book-edit"></i></h4>
+                <hr/>
+                <form class="needs-validation" (ngSubmit)="SubmitRequisicion()" [formGroup]="requisicionFrGr">
+                    <div class="row m-t-20">
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="producto">Producto</label>
+                                <ng-select 
+                                [items]="selectPr"
+                                bindLabel="nombre" 
+                                bindValue="id" 
+                                formControlName="fcpr_id"
+                                (change)="chProduct()"
+                                [virtualScroll]="true"
+                                [ngClass]="{'is-invalid': submit && form.fcpr_id.errors}"
+                                [readonly]="usrAutoriza"
+                                ></ng-select>
+                                <div *ngIf="submit && form.fcpr_id.errors" class="invalid-feedback">
+                                    <span *ngIf="form.fcpr_id.errors.required">Seleccione un producto!</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="almacén">Almacén que envía</label>
+                                <ng-select 
+                                [items]="selectAlme"
+                                bindLabel="nombre" 
+                                bindValue="id" 
+                                formControlName="fcrq_almacen_1"
+                                [virtualScroll]="true"
+                                (change)="chAlmacen(2)"
+                                [ngClass]="{'is-invalid': submit && form.fcrq_almacen_1.errors}"
+                                [readonly]="usrAutoriza || selAlmacen"
+                                ></ng-select>
+                                <div *ngIf="submit && form.fcrq_almacen_1.errors" class="invalid-feedback">
+                                    <span *ngIf="form.fcrq_almacen_1.errors.required">Seleccione un almacén!</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="almacén">Almacén que recibe</label>
+                                <ng-select 
+                                [items]="selectAlmrf"
+                                bindLabel="nombre" 
+                                bindValue="id" 
+                                formControlName="fcrq_almacen_2"
+                                [virtualScroll]="true"
+                                [ngClass]="{'is-invalid': submit && form.fcrq_almacen_2.errors}"
+                                [readonly]="selectAmc"
+                                ></ng-select>
+                                <div *ngIf="submit && form.fcrq_almacen_2.errors" class="invalid-feedback">
+                                    <span *ngIf="form.fcrq_almacen_2.errors.required">Seleccione un almacén!</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="cantmin">Cantidad solicitada</label>
+                                <input type="number" class="form-control" formControlName="fcrq_cant_solicitada" [ngClass]="{'is-invalid': submit && form.fcrq_cant_solicitada.errors}" id="cantmin" [readOnly]="usrAutoriza">
+                                <div *ngIf="submit && form.fcrq_cant_solicitada.errors" class="invalid-feedback">
+                                    <span *ngIf="form.fcrq_cant_solicitada.errors.required">Escriba la cantidad a requerir</span>
+                                    <span *ngIf="form.fcrq_cant_solicitada.errors.min">La cantidad debe ser mayor a cero</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="fcrq_justificacion">Justificación</label>
+                                <textarea class="form-control" formControlName="fcrq_justificacion" [ngClass]="{'is-invalid': submit && form.fcrq_justificacion.errors}" id="fcrq_justificacion" cols="30" rows="2" [readOnly]="usrAutoriza"></textarea>
+                                <div *ngIf="submit && form.fcrq_justificacion.errors" class="invalid-feedback">
+                                    <span *ngIf="form.fcrq_justificacion.errors.required">Escriba una breve justificación del ajuste</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3" *ngIf="!usrAutoriza && postform === 'Edit'">
+                            <div class="mb-3">
+                                <label for="fcrq_estado">Estado</label>
+                                <div class="col-md-10">
+                                    <select class="form-select" formControlName="fcrq_estado" id="fcrq_estado">
+                                      <option value="Registrada">Registrada</option>
+                                      <option value="Cancelada">Cancelada</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4" *ngIf="usrAutoriza">
+                            <div class="mb-3">
+                                <label for="cantmin">Cantidad a enviar</label>
+                                <input type="number" class="form-control" formControlName="fcrq_cant_enviada" [ngClass]="{'is-invalid': submit && form.fcrq_cant_enviada.errors}" id="cantmin">
+                                <div *ngIf="submit && form.fcrq_cant_enviada.errors" class="invalid-feedback">
+                                    <span *ngIf="form.fcrq_cant_enviada.errors.required">Escriba la cantidad a enviar</span>
+                                    <span *ngIf="form.fcrq_cant_enviada.errors.min">La cantidad debe ser mayor a cero</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4" *ngIf="usrAutoriza">
+                            <label for="fcrq_observacion">Observación</label>
+                            <textarea class="form-control" formControlName="fcrq_observacion" id="fcrq_observacion" cols="30" rows="2"></textarea>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-8 mrgtop">
+                            <span *ngIf="dvButton" class="alert alert-warning">Cantidad solicitada mayor a stock actual >> <b>{{cantDsp}}</b></span>
+                            <span *ngIf="dvButton2" class="alert alert-danger">Cantidad a enviar supera el stock actual >> <b>{{cantDsp}}</b></span>
+                            <span *ngIf="equalAlmc" class="alert alert-danger">Almacén que envía no puede ser igual a almacén que recibe!</span>
+                            <span *ngIf="cantSol" class="alert alert-warning">Cantidad solicitada mayor a stock actual >> <b>{{this.stockAlme}}</b></span>
+                        </div>
+                        <div class="col-md-4" *ngIf="!dvButton3">
+                            <div class="button-items" style="margin-top: 25px">
+                                <button class="btn btn-primary btn-rounded" type="submit"><i class="fas fa-save"></i> {{txsubmit}}</button>
+                                <button class="btn btn-secondary btn-rounded m-l-10" type="button" (click)="ngOnInit()"><i class="mdi mdi-backup-restore"></i> Limpiar formulario</button>
+                            </div>
+                        </div>
+                    </div>
+                </form> 
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-body">
+              <h3 class="card-title"><i class="mdi mdi-book-education"></i> ::. Lista de requisiciones de productos .::</h3>
+              <hr/>
+              <div class="row mb-md-2">
+                <div class="col-sm-12 col-md-6">
+                  <div class="dataTables_length" id="tickets-table_length">
+                    <label
+                      class="d-inline-flex align-items-center">Mostrando
+                      <select name="tickets-table_length" aria-controls="tickets-table" name="pageSize"
+                        [(ngModel)]="service.pageSize" class="form-control form-control-sm mx-2">
+                        <option [ngValue]="10">10</option>
+                        <option [ngValue]="25">25</option>
+                        <option [ngValue]="50">50</option>
+                        <option [ngValue]="100">100</option>
+                      </select> Entradas</label></div>
+                </div>
+                <!-- Search -->
+                <div class="col-sm-12 col-md-6">
+                  <div id="tickets-table_filter" class="dataTables_filter text-md-end"><label
+                      class="d-inline-flex align-items-center">Buscar:
+                      <input type="text" name="searchTerm" class="form-control form-control-sm ms-2"
+                        aria-controls="tickets-table" [(ngModel)]="service.searchTerm"></label></div>
+                </div>
+                <!-- End search -->
+              </div>
+              <!-- Table -->
+              <div class="table-responsive">
+                <table id="basic-datatable" class="table table-bordered dt-responsive nowrap datatables no-footer dtr-inline">
+                  <thead>
+                    <tr class="btn-dark">
+                        <th class="txcenter" sortable="fcrq_fecha" (sort)="onSort($event)">Fecha</th>
+                        <th class="txcenter" sortable="codigo" (sort)="onSort($event)">Código</th>
+                        <th class="txcenter" sortable="producto" (sort)="onSort($event)">Producto</th>
+                        <th class="txcenter" sortable="fcrq_cant_solicitada" (sort)="onSort($event)">Cant.Solic.</th>
+                        <th class="txcenter" sortable="fcrq_cant_enviada" (sort)="onSort($event)">Cant. Rec.</th>
+                        <th class="txcenter" sortable="almce" (sort)="onSort($event)">Alm. Env.</th>
+                        <th class="txcenter" sortable="almcr" (sort)="onSort($event)">Alm. Rec.</th>
+                        <th class="txcenter" sortable="fcrq_estado" (sort)="onSort($event)">Estado</th>
+                        <th class="txcenter" sortable="accion" (sort)="onSort($event)" *ngIf="titAutoriza">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody *ngFor="let table of tables$ | async;let i=index">
+                    <tr>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.fcrq_fecha | date: 'dd/MM/YYYY'" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.codigo" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.producto" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.fcrq_cant_solicitada" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.fcrq_cant_enviada" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.almce" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.almcr" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-alert [dismissible]="false" type="warning" *ngIf="table.fcrq_estado=='Registrada'">
+                              <ngb-highlight [result]="table.fcrq_estado"></ngb-highlight>
+                            </ngb-alert>
+                            <ngb-alert [dismissible]="false" type="success" *ngIf="table.fcrq_estado=='Autorizada'">
+                              <ngb-highlight [result]="table.fcrq_estado"></ngb-highlight>
+                            </ngb-alert>
+                            <ngb-alert [dismissible]="false" type="secondary" *ngIf="table.fcrq_estado=='Cancelada'">
+                                <ngb-highlight [result]="table.fcrq_estado"></ngb-highlight>
+                            </ngb-alert>
+                        </td>
+                        <td class="txcenter" *ngIf="titAutoriza">
+                            <button type="button" class="btn btn-success bmr" (click)="editReq(table, 1)" *ngIf="btnautoriza && table.fcrq_estado == 'Registrada'"><i class="mdi mdi-beaker-check"></i> Autorizar</button>
+                            <button type="button" class="btn btn-info" (click)="editReq(table, 2)" *ngIf="this.idlogusr == table.fcus_id && table.fcrq_estado == 'Registrada'"><i class="mdi mdi-circle-edit-outline"></i> Editar</button>
+                            <button type="button" class="btn btn-danger" (click)="pdfReq(table)" *ngIf="table.fcrq_estado == 'Autorizada'"><i class="mdi mdi-file-pdf"></i> PDF</button>
+                        </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <!-- End table -->
+              <div class="row justify-content-md-between align-items-md-center mt-2">
+                <div class="col-sm-12 col-md-5">
+                  <div class="dataTables_info mb-2" id="tickets-table_info" role="status" aria-live="polite">Mostrando
+                    {{service.startIndex}} al
+                    {{service.endIndex}} de {{service.totalRecords}}
+                    entradas
+                  </div>
+                </div>
+                <!-- Pagination -->
+                <div class="col-sm-12 col-md-5">
+                  <div class="text-md-right float-md-end pagination-rounded">
+                    <ngb-pagination [collectionSize]="total$ | async" [(page)]="service.page" [pageSize]="service.pageSize">
+                    </ngb-pagination>
+                  </div>
+                </div>
+                <!-- End Pagination -->
+              </div>
+            </div>
+          </div>
+        </div>
+    </div>
+</div>

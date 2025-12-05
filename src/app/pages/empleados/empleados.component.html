@@ -1,0 +1,247 @@
+<div class="container-fluid">
+
+    <!-- start page title -->
+    <div class="bg-soft bg-info pdg">
+      <app-page-title title=" >> MANTENIMIENTO DE EMPLEADOS <<" [breadcrumbItems]="breadCrumbItems"></app-page-title>
+    </div>
+    <!-- end page title -->  
+    <div class="row">
+      <div class="card">
+          <div class="card-body mb-30">
+            <h4 class="card-title"><i class="mdi mdi-book-edit"></i> ::. Complete los siguientes datos para crear un nuevo empleado .::</h4>
+            <hr/>
+            <form class="needs-validation" (ngSubmit)="SubmitEmployee()" [formGroup]="empleadoFrGr">
+                <div class="row m-t-20">
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                        <label for="validationCustom01">Primer nombre</label>
+                        <input type="text" class="form-control" id="validationCustom01" formControlName="fcem_primer_nombre"
+                            [ngClass]="{'is-invalid': submit && form.fcem_primer_nombre.errors}">
+                        <div *ngIf="submit && form.fcem_primer_nombre.errors" class="invalid-feedback">
+                            <span *ngIf="form.fcem_primer_nombre.errors.required">Escriba el primer nombre del empleado!</span>
+                        </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                        <label for="validationCustom02">Segundo Nombre</label>
+                        <input type="text" class="form-control" id="validationCustom02" formControlName="fcem_segundo_nombre">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="validationCustom03">Primer apellido</label>
+                            <input type="text" class="form-control" id="validationCustom03" formControlName="fcem_primer_apellido"
+                            [ngClass]="{'is-invalid': submit && form.fcem_primer_apellido.errors}">
+                            <div *ngIf="submit && form.fcem_primer_apellido.errors" class="invalid-feedback">
+                                <span *ngIf="form.fcem_primer_apellido.errors.required">Escriba el primer apellido del empleado!</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="validationCustom04">Segundo apellido</label>
+                            <input type="text" class="form-control" id="validationCustom04" formControlName="fcem_segundo_apellido">
+                        </div>
+                    </div>
+                </div>
+                <div class="row m-t-20">
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="validationCustom05">Identidad</label>
+                            <input type="text" class="form-control" id="validationCustom05" formControlName="fcem_identidad"
+                            [ngClass]="{'is-invalid': submit && form.fcem_identidad.errors}" onKeyPress="if(this.value.length==13) return false;" mask="0000000000000">
+                            <div *ngIf="submit && form.fcem_identidad.errors" class="invalid-feedback">
+                            <span *ngIf="form.fcem_identidad.errors.required">Escriba la identidad del empleado!</span>
+                            <span *ngIf="form.fcem_identidad.errors.minlength">Escriba el numero de identidad completo!</span>
+                            </div>
+                        </div>
+                        <div class="mb-3" *ngIf="dvident">
+                          <small class="alert alert-danger">
+                            ¡Identidad ya ha sido registrada!
+                          </small>
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="validationCustom06">No. Teléfono</label>
+                            <input type="text" class="form-control" id="validationCustom06" formControlName="fcem_telefono"
+                                [ngClass]="{'is-invalid': submit && form.fcem_telefono.errors}" mask="0000-0000" prefix="+504 ">
+                            <div *ngIf="submit && form.fcem_telefono.errors" class="invalid-feedback">
+                                <span *ngIf="form.fcem_telefono.errors.required">Escriba el teléfono del empleado!</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="validationCustom07">Correo</label>
+                            <input type="text" class="form-control" id="validationCustom07" formControlName="fcem_correo"
+                                [ngClass]="{'is-invalid': submit && form.fcem_correo.errors}">
+                            <div *ngIf="submit && form.fcem_correo.errors" class="invalid-feedback">
+                                <span *ngIf="form.fcem_correo.errors.required">Escriba un correo del empleado!</span>
+                                <span *ngIf="form.fcem_correo.errors.pattern">Escriba un correo valido!</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="validationCustom08">Fecha de nacimiento</label>
+                            <input type="date" class="form-control" id="validationCustom08" formControlName="fcem_fecha_nacimiento"
+                                [ngClass]="{'is-invalid': submit && form.fcem_fecha_nacimiento.errors}">
+                            <div *ngIf="submit && form.fcem_fecha_nacimiento.errors" class="invalid-feedback">
+                                <span *ngIf="form.fcem_fecha_nacimiento.errors.required">Seleccione la fecha de nacimiento!</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row m-t-20">
+                  <div class="col-md-2">
+                    <div class="mb-3">
+                      <label for="fcsu_id">Sucursal</label>
+                      <ng-select 
+                      [items]="selectSuc"
+                      bindLabel="nombre" 
+                      bindValue="id" 
+                      formControlName="fcsu_id"
+                      [virtualScroll]="true"
+                      [ngClass]="{'is-invalid': submit && form.fcsu_id.errors}"
+                      ></ng-select>
+                      <div *ngIf="submit && form.fcsu_id.errors" class="invalid-feedback">
+                          <span *ngIf="form.fcsu_id.errors.required">Seleccione una sucursal!</span>
+                      </div>
+                  </div>
+                  </div>
+                  <div class="col-md-2">
+                    <div class="mb-3">
+                      <label for="validationCustom02">Perfil</label>
+                      <ng-select 
+                      [items]="selectPf"
+                      bindLabel="nombre" 
+                      bindValue="id" 
+                      formControlName="fcpf_id"
+                      [virtualScroll]="true"
+                      [ngClass]="{'is-invalid': submit && form.fcpf_id.errors}"
+                      ></ng-select>
+                      <div *ngIf="submit && form.fcpf_id.errors" class="invalid-feedback">
+                          <span *ngIf="form.fcpf_id.errors.required">Seleccione un perfil!</span>
+                      </div>
+                  </div>
+                  </div>
+                  <div class="col-md-2">
+                      <div class="mb-3">
+                        <label for="validationCustom09">Estado</label>
+                        <div class="col-md-10">
+                            <select class="form-select" formControlName="fcem_estado">
+                                <option value="Habilitado">Habilitado</option>
+                                <option value="Deshabilitado">Deshabilitado</option>
+                            </select>
+                        </div>
+                      </div>
+                  </div>
+                  <div class="col-md-5">
+                      <div class="mb-3">
+                          <label for="validationCustom10">Dirección</label>
+                          <textarea class="form-control" id="validationCustom10" rows="3" formControlName="fcem_direccion"
+                              [ngClass]="{'is-invalid': submit && form.fcem_direccion.errors}"></textarea>
+                          <div *ngIf="submit && form.fcem_direccion.errors" class="invalid-feedback">
+                              <span *ngIf="form.fcem_direccion.errors.required">Escriba la dirección del empleado!</span>
+                          </div>
+                      </div>
+                  </div>
+                </div>
+                <div class="button-items">
+                    <button class="btn btn-primary btn-rounded" type="submit"><i class="fas fa-save"></i> {{txsubmit}}</button>
+                    <button class="btn btn-secondary btn-rounded m-l-10" type="button" (click)="ngOnInit()"><i class="mdi mdi-backup-restore"></i> Limpiar formulario</button>
+                </div>
+            </form> 
+          </div>
+      </div>
+    </div>
+    <div class="row">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-body">
+              <h3 class="card-title"><i class="fas fa-users"></i> ::. Lista de empleados registrados .::</h3>
+              <hr/>
+              <div class="row mb-md-2">
+                <div class="col-sm-12 col-md-6">
+                  <div class="dataTables_length" id="tickets-table_length">
+                    <label
+                      class="d-inline-flex align-items-center">Mostrando
+                      <select name="tickets-table_length" aria-controls="tickets-table" name="pageSize"
+                        [(ngModel)]="service.pageSize" class="form-control form-control-sm mx-2">
+                        <option [ngValue]="10">10</option>
+                        <option [ngValue]="25">25</option>
+                        <option [ngValue]="50">50</option>
+                        <option [ngValue]="100">100</option>
+                      </select> Entradas</label></div>
+                </div>
+                <!-- Search -->
+                <div class="col-sm-12 col-md-6">
+                  <div id="tickets-table_filter" class="dataTables_filter text-md-end"><label
+                      class="d-inline-flex align-items-center">Buscar:
+                      <input type="text" name="searchTerm" class="form-control form-control-sm ms-2"
+                        aria-controls="tickets-table" [(ngModel)]="service.searchTerm"></label></div>
+                </div>
+                <!-- End search -->
+              </div>
+              <!-- Table -->
+              <div class="table-responsive">
+                <table id="basic-datatable" class="table table-bordered dt-responsive nowrap datatables no-footer dtr-inline">
+                  <thead>
+                    <tr class="btn-dark">
+                      <th class="txcenter" sortable="fcem_nombre_completo" (sort)="onSort($event)">Nombre completo</th>
+                      <th class="txcenter" sortable="fcem_identidad" (sort)="onSort($event)">Identidad</th>
+                      <th class="txcenter" sortable="fcem_telefono" (sort)="onSort($event)">Teléfono</th>
+                      <th class="txcenter" sortable="fcem_correo" (sort)="onSort($event)">Correo</th>
+                      <th class="txcenter" sortable="fcem_fecha_nacimiento" (sort)="onSort($event)">Fecha Nacimiento</th>
+                      <th class="txcenter">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody *ngFor="let table of tables$ | async">
+                    <tr>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.fcem_nombre_completo" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.fcem_identidad" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.fcem_telefono" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.fcem_correo" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.fcem_fecha_nacimiento | date: 'dd/MM/YYYY'" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                          <button type="button" class="btn btn-info" (click)="editEmpleado(table)"><i class="mdi mdi-account-edit"></i> Editar</button>
+                        </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <!-- End table -->
+              <div class="row justify-content-md-between align-items-md-center mt-2">
+                <div class="col-sm-12 col-md-5">
+                  <div class="dataTables_info mb-2" id="tickets-table_info" role="status" aria-live="polite">Mostrando
+                    {{service.startIndex}} al
+                    {{service.endIndex}} de {{service.totalRecords}}
+                    entradas
+                  </div>
+                </div>
+                <!-- Pagination -->
+                <div class="col-sm-12 col-md-5">
+                  <div class="text-md-right float-md-end pagination-rounded">
+                    <ngb-pagination [collectionSize]="total$ | async" [(page)]="service.page" [pageSize]="service.pageSize">
+                    </ngb-pagination>
+                  </div>
+                </div>
+                <!-- End Pagination -->
+              </div>
+            </div>
+          </div>
+        </div>
+    </div>
+  </div>

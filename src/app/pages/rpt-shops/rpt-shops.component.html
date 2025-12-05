@@ -1,0 +1,515 @@
+<div class="container-fluid">
+
+    <!-- start page title --> 
+    <div class="bg-soft bg-info pdg">
+      <app-page-title title=" >> REPORTE DE COMPRAS <<" [breadcrumbItems]="breadCrumbItems"></app-page-title>
+    </div>
+    <!-- end page title -->  
+    <div class="row">
+      <div class="card">
+            <div class="card-body mb-30">
+                <h4 class="card-title"><i class="mdi mdi-book-edit"></i> ::. Seleccione los parametros para generar reportes del área de Compras .:: <i class="mdi mdi-book-edit"></i></h4>
+                <hr/>
+                <ul ngbNav #customNav="ngbNav" [activeId]="1" class="nav-tabs nav-tabs-custom nav-justified">
+                    <li [ngbNavItem]="1">
+                      <a ngbNavLink>
+                        <span class="d-block d-sm-none"><i class="fas fa-home"></i></span>
+                        <span class="d-none d-sm-block">Reporte de Cotizaciones</span>
+                      </a>
+                      <ng-template ngbNavContent>
+                        <ng-template [ngTemplateOutlet]="tabcotiza"></ng-template>
+                      </ng-template>
+                    </li>
+                    <li [ngbNavItem]="2">
+                      <a ngbNavLink>
+                        <span class="d-block d-sm-none"><i class="far fa-user"></i></span>
+                        <span class="d-none d-sm-block">Reporte de Ordenes</span>
+                      </a>
+                      <ng-template ngbNavContent>
+                        <ng-template [ngTemplateOutlet]="taborden"></ng-template>
+                      </ng-template>
+                    </li>
+                    <li [ngbNavItem]="3">
+                        <a ngbNavLink>
+                          <span class="d-block d-sm-none"><i class="far fa-user"></i></span>
+                          <span class="d-none d-sm-block">Reporte de Compras</span>
+                        </a>
+                        <ng-template ngbNavContent>
+                          <ng-template [ngTemplateOutlet]="tabshop"></ng-template>
+                        </ng-template>
+                      </li>
+                </ul>
+                <div [ngbNavOutlet]="customNav"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<ng-template #tabcotiza>
+  <form class="needs-validation" (ngSubmit)="rptCotizaciones()" [formGroup]="cotizaFrGr">
+    <div class="row mrgt">
+        <div class="col-md-3">
+            <div class="mb-3">
+                <label for="estado">Estado</label>
+                <div class="col-md-10">
+                    <select class="form-select" formControlName="estado">
+                      <option value="All">Todas</option>
+                      <option value="Registrada">Registrada</option>
+                      <option value="Autorizada">Autorizada</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+          <div class="mb-3">
+              <label for="proveedor">Proveedor</label>
+              <div class="col-md-10">
+                  <select class="form-select" formControlName="proveedor" (change)="chProveedor()">
+                    <option value="All">Todos</option>
+                    <option value="Específico">Específico</option>
+                  </select>
+              </div>
+          </div>
+        </div>
+        <div class="col-md-3" *ngIf="dvproveedor">
+            <div class="mb-3">
+                <label for="fcpv_id">Seleccione Proveedor</label>
+                <ng-select 
+                [items]="selectProv"
+                bindLabel="nombre" 
+                bindValue="id" 
+                formControlName="fcpv_id"
+                [virtualScroll]="true"
+                [ngClass]="{'is-invalid': vproveedor}"
+                ></ng-select>
+                <div *ngIf="vproveedor" class="invalid-feedback">
+                    <span>Seleccione un proveedor!</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mrgtb">
+            <div class="button-items">
+                <button class="btn btn-primary btn-rounded" type="submit"><i class="mdi mdi-book-sync"></i> Generar Reporte</button>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 mrgtb">
+        <span class="alert alert-warning" *ngIf="emptyCotiza">>> No se encontraron registros con los parametros seleccionados <<</span>
+      </div>
+    </div> 
+  </form>
+  <div class="row mrgtb" *ngIf="tbCotizacion">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-body">
+            <div class="row mb-3">
+              <div class="col-md-10">
+                <h3 class="card-title"><i class="bx bxs-shopping-bag"></i> ::. Reporte de cotizaciones de compra registradas .:: <i class="bx bxs-shopping-bag"></i></h3>
+              </div>
+              <div class="col-md-2 btnrg">
+                  <button class="btn btn-success" (click)="expExCt()"><i class="mdi mdi-file-excel"></i> Exportar a Excel</button>
+              </div>
+              <hr/>
+            </div>
+            <div class="row mb-md-2 mrgtb">
+              <div class="col-sm-12 col-md-6">
+                <div class="dataTables_length" id="tickets-table_length">
+                  <label
+                    class="d-inline-flex align-items-center">Mostrando
+                    <select name="tickets-table_length" aria-controls="tickets-table" name="pageSize"
+                      [(ngModel)]="service.pageSize" class="form-control form-control-sm mx-2">
+                      <option [ngValue]="10">10</option>
+                      <option [ngValue]="25">25</option>
+                      <option [ngValue]="50">50</option>
+                      <option [ngValue]="100">100</option>
+                    </select> Entradas</label></div>
+              </div>
+              <!-- Search -->
+              <div class="col-sm-12 col-md-6">
+                <div id="tickets-table_filter" class="dataTables_filter text-md-end"><label
+                    class="d-inline-flex align-items-center">Buscar:
+                    <input type="text" name="searchTerm" class="form-control form-control-sm ms-2"
+                      aria-controls="tickets-table" [(ngModel)]="service.searchTerm"></label></div>
+              </div>
+              <!-- End search -->
+            </div>
+            <!-- Table -->
+            <div class="table-responsive">
+              <table id="basic-datatable" class="table table-bordered dt-responsive nowrap datatables no-footer dtr-inline">
+                <thead>
+                  <tr class="btn-dark">
+                    <th class="txcenter" sortable="ID" (sort)="onSort($event)">ID</th>
+                    <th class="txcenter" sortable="FECHA" (sort)="onSort($event)">Fecha</th>
+                    <th class="txcenter" sortable="SUBTOTAL" (sort)="onSort($event)">Subtotal</th>
+                    <th class="txcenter" sortable="ISV" (sort)="onSort($event)">Isv</th>
+                    <th class="txcenter" sortable="TOTAL" (sort)="onSort($event)">Total</th>
+                    <th class="txcenter" sortable="ESTADO" (sort)="onSort($event)">Estado</th>
+                    <th class="txcenter" sortable="PROVEEDOR" (sort)="onSort($event)">Proveedor</th>
+                  </tr>
+                </thead>
+                <tbody *ngFor="let table of tables$ | async">
+                    <tr>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.ID" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.FECHA | date: 'dd/MM/YYYY'" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.SUBTOTAL" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                          <ngb-highlight [result]="table.ISV" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.TOTAL" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.ESTADO" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.PROVEEDOR" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                    </tr>
+                </tbody>
+              </table>
+            </div>
+            <!-- End table -->
+            <div class="row justify-content-md-between align-items-md-center mt-2">
+              <div class="col-sm-12 col-md-5">
+                <div class="dataTables_info mb-2" id="tickets-table_info" role="status" aria-live="polite">Mostrando
+                  {{service.startIndex}} al
+                  {{service.endIndex}} de {{service.totalRecords}}
+                  entradas
+                </div>
+              </div>
+              <!-- Pagination -->
+              <div class="col-sm-12 col-md-5">
+                <div class="text-md-right float-md-end pagination-rounded">
+                  <ngb-pagination [collectionSize]="total$ | async" [(page)]="service.page" [pageSize]="service.pageSize">
+                  </ngb-pagination>
+                </div>
+              </div>
+              <!-- End Pagination -->
+            </div>
+          </div>
+        </div>
+      </div>
+  </div>
+</ng-template>
+<ng-template #taborden>
+    <form class="needs-validation" (ngSubmit)="rptOrdenes()" [formGroup]="ordenFrGr">
+        <div class="row mrgt">
+            <div class="col-md-3">
+                <div class="mb-3">
+                    <label for="estado">Estado</label>
+                    <div class="col-md-10">
+                        <select class="form-select" formControlName="estado">
+                          <option value="All">Todas</option>
+                          <option value="Registrada">Registrada</option>
+                          <option value="Autorizada">Autorizada</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+              <div class="mb-3">
+                  <label for="proveedor">Proveedor</label>
+                  <div class="col-md-10">
+                      <select class="form-select" formControlName="proveedor" (change)="chProveedoro()">
+                        <option value="All">Todos</option>
+                        <option value="Específico">Específico</option>
+                      </select>
+                  </div>
+              </div>
+            </div>
+            <div class="col-md-3" *ngIf="dvproveedoro">
+                <div class="mb-3">
+                    <label for="fcpv_id">Seleccione Proveedor</label>
+                    <ng-select 
+                    [items]="selectProv"
+                    bindLabel="nombre" 
+                    bindValue="id" 
+                    formControlName="fcpv_id"
+                    [virtualScroll]="true"
+                    [ngClass]="{'is-invalid': vproveedoro}"
+                    ></ng-select>
+                    <div *ngIf="vproveedoro" class="invalid-feedback">
+                        <span>Seleccione un proveedor!</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mrgtb">
+                <div class="button-items">
+                    <button class="btn btn-primary btn-rounded" type="submit"><i class="mdi mdi-book-sync"></i> Generar Reporte</button>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6 mrgtb">
+            <span class="alert alert-warning" *ngIf="emptyOrden">>> No se encontraron registros con los parametros seleccionados <<</span>
+          </div>
+        </div> 
+    </form>
+    <div class="row mrgtb" *ngIf="tbOrden">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-body">
+            <div class="row mb-3">
+              <div class="col-md-10">
+                <h3 class="card-title"><i class="mdi mdi-shopping-search"></i> ::. Reporte de ordenes de compra registradas .:: <i class="mdi mdi-shopping-search"></i></h3>
+              </div>
+              <div class="col-md-2 btnrg">
+                  <button class="btn btn-success" (click)="expExOr()"><i class="mdi mdi-file-excel"></i> Exportar a Excel</button>
+              </div>
+              <hr/>
+            </div>
+            <div class="row mb-md-2 mrgtb">
+              <div class="col-sm-12 col-md-6">
+                <div class="dataTables_length" id="tickets-table_length2">
+                  <label
+                    class="d-inline-flex align-items-center">Mostrando
+                    <select name="tickets-table_length2" aria-controls="tickets-table" name="pageSize"
+                      [(ngModel)]="servicec.pageSize" class="form-control form-control-sm mx-2">
+                      <option [ngValue]="10">10</option>
+                      <option [ngValue]="25">25</option>
+                      <option [ngValue]="50">50</option>
+                      <option [ngValue]="100">100</option>
+                    </select> Entradas</label></div>
+              </div>
+              <!-- Search -->
+              <div class="col-sm-12 col-md-6">
+                <div id="tickets-table_filter" class="dataTables_filter text-md-end"><label
+                    class="d-inline-flex align-items-center">Buscar:
+                    <input type="text" name="searchTerm" class="form-control form-control-sm ms-2"
+                      aria-controls="tickets-table" [(ngModel)]="servicec.searchTerm"></label></div>
+              </div>
+              <!-- End search -->
+            </div>
+            <!-- Table -->
+            <div class="table-responsive">
+              <table id="basic-datatable" class="table table-bordered dt-responsive nowrap datatables no-footer dtr-inline">
+                <thead>
+                    <tr class="btn-dark">
+                      <th class="txcenter" sortable="ID" (sort)="onSortc($event)">ID</th>
+                      <th class="txcenter" sortable="FECHA" (sort)="onSortc($event)">Fecha</th>
+                      <th class="txcenter" sortable="SUBTOTAL" (sort)="onSortc($event)">Subtotal</th>
+                      <th class="txcenter" sortable="ISV" (sort)="onSortc($event)">Isv</th>
+                      <th class="txcenter" sortable="TOTAL" (sort)="onSortc($event)">Total</th>
+                      <th class="txcenter" sortable="ESTADO" (sort)="onSortc($event)">Estado</th>
+                      <th class="txcenter" sortable="PROVEEDOR" (sort)="onSortc($event)">Proveedor</th>
+                    </tr>
+                  </thead>
+                  <tbody *ngFor="let tablec of tablesc$ | async">
+                      <tr>
+                          <td class="txcenter">
+                              <ngb-highlight [result]="tablec.ID" [term]="servicec.searchTerm"></ngb-highlight>
+                          </td>
+                          <td class="txcenter">
+                              <ngb-highlight [result]="tablec.FECHA | date: 'dd/MM/YYYY'" [term]="servicec.searchTerm"></ngb-highlight>
+                          </td>
+                          <td class="txcenter">
+                              <ngb-highlight [result]="tablec.SUBTOTAL" [term]="servicec.searchTerm"></ngb-highlight>
+                          </td>
+                          <td class="txcenter">
+                            <ngb-highlight [result]="tablec.ISV" [term]="servicec.searchTerm"></ngb-highlight>
+                          </td>
+                          <td class="txcenter">
+                              <ngb-highlight [result]="tablec.TOTAL" [term]="servicec.searchTerm"></ngb-highlight>
+                          </td>
+                          <td class="txcenter">
+                              <ngb-highlight [result]="tablec.ESTADO" [term]="servicec.searchTerm"></ngb-highlight>
+                          </td>
+                          <td class="txcenter">
+                              <ngb-highlight [result]="tablec.PROVEEDOR" [term]="servicec.searchTerm"></ngb-highlight>
+                          </td>
+                      </tr>
+                  </tbody>
+              </table>
+            </div>
+            <!-- End table -->
+            <div class="row justify-content-md-between align-items-md-center mt-2">
+              <div class="col-sm-12 col-md-5">
+                <div class="dataTables_info mb-2" id="tickets-table_info2" role="status" aria-live="polite">Mostrando
+                  {{servicec.startIndex}} al
+                  {{servicec.endIndex}} de {{servicec.totalRecords}}
+                  entradas
+                </div>
+              </div>
+              <!-- Pagination -->
+              <div class="col-sm-12 col-md-5">
+                <div class="text-md-right float-md-end pagination-rounded">
+                  <ngb-pagination [collectionSize]="total$ | async" [(page)]="servicec.page" [pageSize]="servicec.pageSize">
+                  </ngb-pagination>
+                </div>
+              </div>
+              <!-- End Pagination -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</ng-template>
+<ng-template #tabshop>
+    <form class="needs-validation" (ngSubmit)="rptCompras()" [formGroup]="compraFrGr">
+        <div class="row mrgt">
+            <div class="col-md-3">
+                <div class="mb-3">
+                    <label for="tipo">Tipo</label>
+                    <div class="col-md-10">
+                        <select class="form-select" formControlName="tipo">
+                          <option value="All">Todas</option>
+                          <option value="Contado">Contado</option>
+                          <option value="Credito">Crédito</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+              <div class="mb-3">
+                  <label for="proveedor">Proveedor</label>
+                  <div class="col-md-10">
+                      <select class="form-select" formControlName="proveedor" (change)="chProveedorc()">
+                        <option value="All">Todos</option>
+                        <option value="Específico">Específico</option>
+                      </select>
+                  </div>
+              </div>
+            </div>
+            <div class="col-md-3" *ngIf="dvproveedorc">
+                <div class="mb-3">
+                    <label for="fcpv_id">Seleccione Proveedor</label>
+                    <ng-select 
+                    [items]="selectProv"
+                    bindLabel="nombre" 
+                    bindValue="id" 
+                    formControlName="fcpv_id"
+                    [virtualScroll]="true"
+                    [ngClass]="{'is-invalid': vproveedorc}"
+                    ></ng-select>
+                    <div *ngIf="vproveedorc" class="invalid-feedback">
+                        <span>Seleccione un proveedor!</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mrgtb">
+                <div class="button-items">
+                    <button class="btn btn-primary btn-rounded" type="submit"><i class="mdi mdi-book-sync"></i> Generar Reporte</button>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6 mrgtb">
+            <span class="alert alert-warning" *ngIf="emptyShop">>> No se encontraron registros con los parametros seleccionados <<</span>
+          </div>
+        </div> 
+    </form>
+    <div class="row mrgtb" *ngIf="tbShop">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-body">
+            <div class="row mb-3">
+              <div class="col-md-10">
+                <h3 class="card-title"><i class="mdi mdi-briefcase-search"></i> ::. Reporte de Compras registradas .:: <i class="mdi mdi-briefcase-search"></i></h3>
+              </div>
+              <div class="col-md-2 btnrg">
+                  <button class="btn btn-success" (click)="expExCp()"><i class="mdi mdi-file-excel"></i> Exportar a Excel</button>
+              </div>
+              <hr/>
+            </div>
+            <div class="row mb-md-2 mrgtb">
+              <div class="col-sm-12 col-md-6">
+                <div class="dataTables_length" id="tickets-table_length2">
+                  <label
+                    class="d-inline-flex align-items-center">Mostrando
+                    <select name="tickets-table_length2" aria-controls="tickets-table" name="pageSize"
+                      [(ngModel)]="servicep.pageSize" class="form-control form-control-sm mx-2">
+                      <option [ngValue]="10">10</option>
+                      <option [ngValue]="25">25</option>
+                      <option [ngValue]="50">50</option>
+                      <option [ngValue]="100">100</option>
+                    </select> Entradas</label></div>
+              </div>
+              <!-- Search -->
+              <div class="col-sm-12 col-md-6">
+                <div id="tickets-table_filter" class="dataTables_filter text-md-end"><label
+                    class="d-inline-flex align-items-center">Buscar:
+                    <input type="text" name="searchTerm" class="form-control form-control-sm ms-2"
+                      aria-controls="tickets-table" [(ngModel)]="servicep.searchTerm"></label></div>
+              </div>
+              <!-- End search -->
+            </div>
+            <!-- Table -->
+            <div class="table-responsive">
+              <table id="basic-datatable" class="table table-bordered dt-responsive nowrap datatables no-footer dtr-inline">
+                <thead>
+                    <tr class="btn-dark">
+                      <th class="txcenter" sortable="ID" (sort)="onSortp($event)">ID</th>
+                      <th class="txcenter" sortable="FECHA" (sort)="onSortp($event)">Fecha</th>
+                      <th class="txcenter" sortable="TIPO" (sort)="onSortp($event)">Tipo</th>
+                      <th class="txcenter" sortable="TIPO_PAGO" (sort)="onSortp($event)">Tipo Pago</th>
+                      <th class="txcenter" sortable="SUBTOTAL" (sort)="onSortp($event)">Subtotal</th>
+                      <th class="txcenter" sortable="ISV" (sort)="onSortp($event)">Isv</th>
+                      <th class="txcenter" sortable="TOTAL" (sort)="onSortp($event)">Total</th>
+                      <th class="txcenter" sortable="ESTADO" (sort)="onSortp($event)">Estado</th>
+                      <th class="txcenter" sortable="PROVEEDOR" (sort)="onSortp($event)">Proveedor</th>
+                    </tr>
+                  </thead>
+                  <tbody *ngFor="let tablep of tablesp$ | async">
+                      <tr>
+                          <td class="txcenter">
+                              <ngb-highlight [result]="tablep.ID" [term]="servicep.searchTerm"></ngb-highlight>
+                          </td>
+                          <td class="txcenter">
+                              <ngb-highlight [result]="tablep.FECHA | date: 'dd/MM/YYYY'" [term]="servicep.searchTerm"></ngb-highlight>
+                          </td>
+                          <td class="txcenter">
+                            <ngb-highlight [result]="tablep.TIPO" [term]="servicep.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="tablep.TIPO_PAGO" [term]="servicep.searchTerm"></ngb-highlight>
+                        </td>
+                          <td class="txcenter">
+                              <ngb-highlight [result]="tablep.SUBTOTAL" [term]="servicep.searchTerm"></ngb-highlight>
+                          </td>
+                          <td class="txcenter">
+                            <ngb-highlight [result]="tablep.ISV" [term]="servicep.searchTerm"></ngb-highlight>
+                          </td>
+                          <td class="txcenter">
+                              <ngb-highlight [result]="tablep.TOTAL" [term]="servicep.searchTerm"></ngb-highlight>
+                          </td>
+                          <td class="txcenter">
+                              <ngb-highlight [result]="tablep.ESTADO" [term]="servicep.searchTerm"></ngb-highlight>
+                          </td>
+                          <td class="txcenter">
+                              <ngb-highlight [result]="tablep.PROVEEDOR" [term]="servicep.searchTerm"></ngb-highlight>
+                          </td>
+                      </tr>
+                  </tbody>
+              </table>
+            </div>
+            <!-- End table -->
+            <div class="row justify-content-md-between align-items-md-center mt-2">
+              <div class="col-sm-12 col-md-5">
+                <div class="dataTables_info mb-2" id="tickets-table_info2" role="status" aria-live="polite">Mostrando
+                  {{servicep.startIndex}} al
+                  {{servicep.endIndex}} de {{servicep.totalRecords}}
+                  entradas
+                </div>
+              </div>
+              <!-- Pagination -->
+              <div class="col-sm-12 col-md-5">
+                <div class="text-md-right float-md-end pagination-rounded">
+                  <ngb-pagination [collectionSize]="total$ | async" [(page)]="servicep.page" [pageSize]="servicep.pageSize">
+                  </ngb-pagination>
+                </div>
+              </div>
+              <!-- End Pagination -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</ng-template>
+

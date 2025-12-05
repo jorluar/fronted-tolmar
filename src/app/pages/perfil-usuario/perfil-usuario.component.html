@@ -1,0 +1,204 @@
+<div class="container-fluid">
+
+    <!-- start page title -->
+    <div class="bg-soft bg-primary pdg">
+        <app-page-title title=" >> MANTENIMIENTO PERFIL DE USUARIO <<" [breadcrumbItems]="breadCrumbItems"></app-page-title>
+    </div>
+    <!-- end page title -->  
+    <div class="row">
+      <div class="card">
+          <div class="card-body mb-30">
+            <h4 class="card-title"><i class="mdi mdi-book-edit"></i> ::. Consulte o actualice su información personal y de Acceso ::</h4>
+            <hr/>
+            <ul ngbNav #customNav="ngbNav" [activeId]="1" class="nav-tabs nav-tabs-custom nav-justified">
+                <li [ngbNavItem]="1">
+                  <a ngbNavLink>
+                    <span class="d-block d-sm-none"><i class="fas fa-home"></i></span>
+                    <span class="d-none d-sm-block">Información Personal</span>
+                  </a>
+                  <ng-template ngbNavContent>
+                    <ng-template [ngTemplateOutlet]="tabemployee"></ng-template>
+                  </ng-template>
+                </li>
+                <li [ngbNavItem]="2">
+                  <a ngbNavLink>
+                    <span class="d-block d-sm-none"><i class="far fa-user"></i></span>
+                    <span class="d-none d-sm-block">Información de Acceso</span>
+                  </a>
+                  <ng-template ngbNavContent>
+                    <ng-template [ngTemplateOutlet]="tabuser"></ng-template>
+                  </ng-template>
+                </li>
+              </ul>
+              <div [ngbNavOutlet]="customNav"></div>
+          </div>
+      </div>
+    </div>
+</div>
+
+<ng-template #tabemployee>
+    <form class="needs-validation mt-4" (ngSubmit)="validSubmitEmployee()" [formGroup]="validationEmployee">
+        <div class="row m-t-20">
+            <div class="col-md-3">
+                <div class="preview-img">
+                    <img [src]="urlimage" alt="">
+                </div>
+            </div>
+            <div class="col-md-6"></div> 
+            <div class="col-md-3 flr">
+                <input class="input-file" (change)="capturarFile($event)" type="file" accept=".jpg, .png, .gif, .jpeg ">
+                <div *ngIf="chimage" class="alert alert-danger">
+                    <span>Seleccione una imagen con extensión .png, .jpg, .jpeg o .gif</span>
+                </div>
+                <div *ngIf="chimagev" class="alert alert-danger">
+                    <span>El archivo debe ser una imagen con extensión .png, .jpg, .jpeg o .gif</span>
+                </div>
+            </div>
+        </div>
+        <div class="row m-t-20">
+            <div class="col-md-3">
+                <div class="mb-3">
+                <label for="fcem_primer_nombre">Primer nombre:</label>
+                <input type="text" class="form-control" id="fcem_primer_nombre" formControlName="fcem_primer_nombre"
+                    [ngClass]="{'is-invalid': submit && form.fcem_primer_nombre.errors}">
+                <div *ngIf="submit && form.fcem_primer_nombre.errors" class="invalid-feedback">
+                    <span *ngIf="form.fcem_primer_nombre.errors.required">Escriba su primer nombre!</span>
+                </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="mb-3">
+                <label for="fcem_segundo_nombre">Segundo Nombre</label>
+                <input type="text" class="form-control" id="fcem_segundo_nombre" formControlName="fcem_segundo_nombre">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="mb-3">
+                    <label for="fcem_primer_apellido">Primer apellido</label>
+                    <input type="text" class="form-control" id="fcem_primer_apellido" formControlName="fcem_primer_apellido"
+                    [ngClass]="{'is-invalid': submit && form.fcem_primer_apellido.errors}">
+                    <div *ngIf="submit && form.fcem_primer_apellido.errors" class="invalid-feedback">
+                        <span *ngIf="form.fcem_primer_apellido.errors.required">Escriba su primer apellido!</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="mb-3">
+                    <label for="fcem_segundo_apellido">Segundo apellido</label>
+                    <input type="text" class="form-control" id="fcem_segundo_apellido" formControlName="fcem_segundo_apellido">
+                </div>
+            </div>
+        </div>
+        <div class="row m-t-20">
+            <div class="col-md-3">
+                <div class="mb-3">
+                    <label for="fcem_identidad">Identidad</label>
+                    <input type="number" class="form-control" id="fcem_identidad" formControlName="fcem_identidad"
+                    [ngClass]="{'is-invalid': submit && form.fcem_identidad.errors}" onKeyPress="if(this.value.length==13) return false;" >
+                    <div *ngIf="submit && form.fcem_identidad.errors" class="invalid-feedback">
+                    <span *ngIf="form.fcem_identidad.errors.required">Escriba su identidad!</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="mb-3">
+                    <label for="fcem_telefono">No. Teléfono</label>
+                    <input type="text" class="form-control" id="fcem_telefono" formControlName="fcem_telefono"
+                        [ngClass]="{'is-invalid': submit && form.fcem_telefono.errors}" mask="0000-0000" prefix="+504 ">
+                    <div *ngIf="submit && form.fcem_telefono.errors" class="invalid-feedback">
+                        <span *ngIf="form.fcem_telefono.errors.required">Escriba su teléfono!</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="mb-3">
+                    <label for="fcem_correo">Correo</label>
+                    <input type="text" class="form-control" id="fcem_correo" formControlName="fcem_correo"
+                        [ngClass]="{'is-invalid': submit && form.fcem_correo.errors}">
+                    <div *ngIf="submit && form.fcem_correo.errors" class="invalid-feedback">
+                        <span *ngIf="form.fcem_correo.errors.required">Escriba un correo!</span>
+                        <span *ngIf="form.fcem_correo.errors.pattern">Escriba un correo valido!</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="mb-3">
+                    <label for="fcem_fecha_nacimiento">Fecha de nacimiento</label>
+                    <input type="date" class="form-control" id="fcem_fecha_nacimiento" formControlName="fcem_fecha_nacimiento"
+                        [ngClass]="{'is-invalid': submit && form.fcem_fecha_nacimiento.errors}">
+                    <div *ngIf="submit && form.fcem_fecha_nacimiento.errors" class="invalid-feedback">
+                        <span *ngIf="form.fcem_fecha_nacimiento.errors.required">Seleccione la fecha de nacimiento!</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row m-t-20">
+            <div class="col-md-3">
+                <div class="mb-3">
+                  <label for="fcem_estado">Estado</label>
+                  <input type="text" class="form-control" id="fcem_estado" formControlName="fcem_estado" [readOnly]="true">
+                </div>
+            </div>
+            <div class="col-md-5">
+                <div class="mb-3">
+                    <label for="fcem_direccion">Dirección exacta</label>
+                    <textarea class="form-control" id="fcem_direccion" rows="3" formControlName="fcem_direccion"
+                        [ngClass]="{'is-invalid': submit && form.fcem_direccion.errors}"></textarea>
+                    <div *ngIf="submit && form.fcem_direccion.errors" class="invalid-feedback">
+                        <span *ngIf="form.fcem_direccion.errors.required">Escriba su dirección!</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="button-items">
+            <button class="btn btn-primary btn-rounded" type="submit"><i class="mdi mdi-book-sync"></i> Actualizar Información</button>
+        </div>
+    </form>    
+</ng-template>
+<ng-template #tabuser>
+    <form class="needs-validation mt-4" (ngSubmit)="validSubmitUser()" [formGroup]="validationUser">
+        <div class="row m-t-20">
+            <div class="col-md-3">
+                <div class="mb-3">
+                    <label for="fcus_nombre">Nombre</label>
+                    <input type="text" class="form-control" id="fcus_nombre" formControlName="fcus_nombre"
+                        placeholder="usuario" [ngClass]="{'is-invalid': submit && formu.fcus_nombre.errors}">
+                    <div *ngIf="submit && formu.fcus_nombre.errors" class="invalid-feedback">
+                        <span *ngIf="formu.fcus_nombre.errors.required">El nombre de usuario es requerido!</span>
+                    </div>
+                    <div *ngIf="usrAsign" class="alert alert-warning">
+                        <span>El nombre de usuario ya se encuentra asignado a otro empleado en la base de datos!</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="mb-3">
+                    <label for="fcus_pass_actual">Contraseña actual</label>
+                    <input type="password" class="form-control" id="fcus_pass_actual" formControlName="fcus_pass_actual"
+                        placeholder="####" [ngClass]="{'is-invalid': submit && formu.fcus_pass_actual.errors}">
+                    <div *ngIf="submit && formu.fcus_pass_actual.errors" class="invalid-feedback">
+                        <span *ngIf="formu.fcus_pass_actual.errors.required">Escriba su contraseña actual!</span>
+                    </div>
+                    <div *ngIf="passerr" class="alert alert-warning">
+                        <span>La contraseña actual no coincide con la registrada en la base de datos!</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="mb-3">
+                    <label for="fcus_contrasena">Nueva Contraseña</label>
+                    <input type="password" class="form-control" id="fcus_contrasena" formControlName="fcus_contrasena"
+                        placeholder="####" [ngClass]="{'is-invalid': submit && formu.fcus_contrasena.errors}">
+                    <div *ngIf="submit && formu.fcus_contrasena.errors" class="invalid-feedback">
+                        <span *ngIf="formu.fcus_contrasena.errors.required">Escriba la nueva contraseña!</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="button-items" style="float: right;">
+                    <button class="btn btn-primary btn-rounded mt-4" type="submit"><i class="mdi mdi-book-sync"></i> Actualizar</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</ng-template>

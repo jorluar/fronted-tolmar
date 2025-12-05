@@ -1,0 +1,362 @@
+<div class="container-fluid">
+
+    <!-- start page title -->
+    <div class="bg-soft bg-info pdg">
+      <app-page-title title=" >> MANTENIMIENTO DE REGALIAS DE PRODUCTOS <<" [breadcrumbItems]="breadCrumbItems"></app-page-title>
+    </div>
+    <!-- end page title -->  
+    <div class="row">
+        <div class="card">
+            <div class="card-body mb-30">
+                <h4 class="card-title"><i class="mdi mdi-book-edit"></i> ::. Complete los siguientes datos para registrar una nueva regalía de productos .:: <i class="mdi mdi-book-edit"></i></h4>
+                <hr/>
+                <form class="needs-validation" (ngSubmit)="addProduct()" [formGroup]="regaliaFrGr">
+                    <div class="row m-t-20">
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="fccl_id">Cliente</label>
+                                <ng-select 
+                                [items]="selectCl"
+                                bindLabel="nombre" 
+                                bindValue="id" 
+                                formControlName="fccl_id"
+                                (change)="chCliente()"
+                                [virtualScroll]="true"
+                                [ngClass]="{'is-invalid': submit && form.fccl_id.errors}"
+                                [readonly]="rdcliente"
+                                ></ng-select>
+                                <div *ngIf="submit && form.fccl_id.errors" class="invalid-feedback">
+                                    <span *ngIf="form.fccl_id.errors.required">Seleccione un cliente!</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="puntosAcum">Puntos Acumulados:</label>
+                                <input type="number" class="form-control" id="puntosAcum" formControlName="puntosAcum" readonly>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="fcpr_id">Producto</label>
+                                <ng-select 
+                                [items]="selectPr"
+                                bindLabel="nombre" 
+                                bindValue="id" 
+                                formControlName="fcpr_id"
+                                (change)="chProd()"
+                                [virtualScroll]="true"
+                                [ngClass]="{'is-invalid': submit && form.fcpr_id.errors}"
+                                ></ng-select>
+                                <div *ngIf="submit && form.fcpr_id.errors" class="invalid-feedback">
+                                    <span *ngIf="form.fcpr_id.errors.required">Seleccione un producto!</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="valpuntos">Valor en puntos del Producto:</label>
+                                <input type="number" class="form-control" id="valpuntos" formControlName="valpuntos" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <div class="mb-3"> 
+                                <label for="fcal_id">Stock disponible:</label>
+                                <select class="form-select" formControlName="fcal_id" [ngClass]="{'is-invalid': submit && form.fcal_id.errors}">
+                                    <option [value]="almc.id" *ngFor="let almc of selectAlm">
+                                        {{almc.almacen}}
+                                    </option>
+                                </select>
+                                <div *ngIf="submit && form.fcal_id.errors" class="invalid-feedback">
+                                    <span *ngIf="form.fcal_id.errors.required">Seleccione un almacen</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="fcrg_cantidad">Cantidad</label>
+                                <input type="number" class="form-control" id="fcrg_cantidad" min="1" formControlName="fcrg_cantidad"
+                                    [ngClass]="{'is-invalid': submit && form.fcrg_cantidad.errors}" (change)="chCant()">
+                                <div *ngIf="submit && form.fcrg_cantidad.errors" class="invalid-feedback">
+                                    <span *ngIf="form.fcrg_cantidad.errors.required">Escriba la cantidad de producto que se regala</span>
+                                    <span *ngIf="form.fcrg_cantidad.errors.min">Escriba una cantidad mayor a cero</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="puntoscanje">Puntos a canjear:</label>
+                                <input type="number" class="form-control" id="puntoscanje" formControlName="puntoscanje" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div *ngIf="dvInvt"><small class="alert alert-warning">Producto no tiene inventario en ningun almacén</small></div>
+                            <div *ngIf="dvPuntosm"><small class="alert alert-warning">Puntos en regalía mayor que los puntos acumulados del cliente!</small></div>
+                            <div *ngIf="dvNoInvt"><small class="alert alert-warning">Inventario insuficiente para la cantidad ingresada!</small></div>
+                            <div *ngIf="dvExpro"><small class="alert alert-warning">Producto ya fue agregado a la tabla!</small></div>
+                            <div *ngIf="dvcanjerg"><small class="alert alert-warning">Sumatoria de puntos canje supera los puntos acumulados del cliente!</small></div>
+                        </div>
+                        <div class="col-md-4"></div>
+                        <div class="col-md-2 button-items">
+                            <button class="btn btn-success btn-rounded btnadp" type="submit"><i class="fas fa-save"></i> Agregar Producto</button>
+                        </div>
+                    </div>
+                </form>
+                <div class="row mrgtop">
+                    <hr>
+                    <div class="col-md-10">
+                        <h3 class="card-title txcenter"><i class="bx bxs-shopping-bag"></i> ::. Detalle de Productos para Regalía .:: <i class="bx bxs-shopping-bag"></i></h3>
+                        <hr/>
+                        <div class="table-responsive">
+                            <table id="basic-datatable" class="table table-bordered dt-responsive no-footer dtr-inline">
+                                <thead>
+                                    <tr class="btn-secondary">
+                                        <th class="txcenter">Codigo</th>
+                                        <th class="txcenter">Producto</th>      
+                                        <th class="txcenter">Cantidad</th>
+                                        <th class="txcenter">Puntos Canje</th>
+                                        <th class="txcenter">Precio Costo</th>
+                                        <th class="txcenter">Precio Venta</th>
+                                        <th class="txcenter">Importe Regalía</th>
+                                        <th class="txcenter">Almacén</th>
+                                        <th class="txcenter">Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody *ngFor="let prod of arrProducts; let i=index">
+                                    <tr>
+                                        <td class="txcenter">
+                                            <ngb-highlight [result]="prod.codigo" [term]="service.searchTerm"></ngb-highlight>
+                                        </td>
+                                        <td class="txcenter">
+                                            <ngb-highlight [result]="prod.nombre" [term]="service.searchTerm"></ngb-highlight>
+                                        </td>
+                                        <td class="txcenter">
+                                            <ngb-highlight [result]="prod.cantidad" [term]="service.searchTerm"></ngb-highlight>
+                                        </td>
+                                        <td class="txcenter">
+                                            <ngb-highlight [result]="prod.pcanje" [term]="service.searchTerm"></ngb-highlight>
+                                        </td>
+                                        <td class="txcenter">
+                                            <ngb-highlight [result]="prod.precioc | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                                        </td>
+                                        <td class="txcenter">
+                                            <ngb-highlight [result]="prod.preciov | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                                        </td>
+                                        <td class="txcenter">
+                                            <ngb-highlight [result]="prod.importe | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                                        </td>
+                                        <td class="txcenter">
+                                            <ngb-highlight [result]="prod.almacen" [term]="service.searchTerm"></ngb-highlight>
+                                        </td>
+                                        <td class="txcenter">
+                                            <button type="button" class="btn btn-danger mrh" (click)="delProduct(i, prod)" data-toggle="tooltip" title="Eliminar"><i class="dripicons-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div *ngIf="emptytb">
+                            <small class="alert alert-warning txcenter">Debe agregar al menos un producto a la tabla!</small>
+                        </div>
+                    </div> 
+                </div>
+                <form class="needs-validation" [formGroup]="regaliaFrGr">
+                    <div class="row">
+                        <div class="col-md-3 mrgtop">
+                            <div class="mb-3 row">
+                                <label for="total" class="col-md-5 col-form-label flrh">Total Regalía:</label>
+                                <div class="col-md-7">
+                                    <input class="form-control flrh" type="text" formControlName="total" id="total" readonly>
+                                </div>
+                            </div>
+                            <div class="mb-3 row">
+                                <label for="totpuntoscanje" class="col-md-5 col-form-label flrh">Puntos Canje:</label>
+                                <div class="col-md-7">
+                                    <input class="form-control flrh" type="text" formControlName="totpuntoscanje" id="totpuntoscanje" readonly>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-5"></div>
+                        <div class="col-md-4">
+                            <div class="button-items" style="margin-top: 25px">
+                                <button class="btn btn-primary btn-rounded" (click)="saveRegalia()" type="button"><i class="fas fa-save"></i> Registrar Regalía</button>
+                                <button class="btn btn-secondary btn-rounded m-l-10" type="button" (click)="ngOnInit()"><i class="mdi mdi-backup-restore"></i> Limpiar formulario</button>
+                            </div>
+                        </div> 
+                    </div> 
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-body">
+              <div class="row mb-3">
+                <div class="col-md-10">
+                    <h3 class="card-title"><i class="mdi mdi-shopping"></i> ::. Lista de regalías de producto registradas .:: <i class="mdi mdi-shopping"></i></h3>
+                </div>
+                <div class="col-md-2 btnrg">
+                    <button class="btn btn-success" (click)="expExReg()"><i class="mdi mdi-file-excel"></i> Exportar a Excel</button>
+                </div>
+                <hr/>
+              </div>
+              <div class="row mb-md-2">
+                <div class="col-sm-12 col-md-6">
+                  <div class="dataTables_length" id="tickets-table_length">
+                    <label
+                      class="d-inline-flex align-items-center">Mostrando
+                      <select name="tickets-table_length" aria-controls="tickets-table" name="pageSize"
+                        [(ngModel)]="service.pageSize" class="form-control form-control-sm mx-2">
+                        <option [ngValue]="10">10</option>
+                        <option [ngValue]="25">25</option>
+                        <option [ngValue]="50">50</option>
+                        <option [ngValue]="100">100</option>
+                      </select> Entradas</label></div>
+                </div>
+                <!-- Search -->
+                <div class="col-sm-12 col-md-6">
+                  <div id="tickets-table_filter" class="dataTables_filter text-md-end"><label
+                      class="d-inline-flex align-items-center">Buscar:
+                      <input type="text" name="searchTerm" class="form-control form-control-sm ms-2"
+                        aria-controls="tickets-table" [(ngModel)]="service.searchTerm"></label></div>
+                </div>
+                <!-- End search -->
+              </div>
+              <!-- Table -->
+              <div class="table-responsive">
+                <table id="basic-datatable" class="table table-bordered dt-responsive nowrap datatables no-footer dtr-inline">
+                  <thead>
+                    <tr class="btn-dark">
+                        <th class="txcenter" sortable="ID" (sort)="onSort($event)">No.</th>
+                        <th class="txcenter" sortable="FECHA" (sort)="onSort($event)">FECHA</th>
+                        <th class="txcenter" sortable="CLIENTE" (sort)="onSort($event)">CLIENTE</th>
+                        <th class="txcenter" sortable="PUNTOS_CANJEADOS" (sort)="onSort($event)">PUNTOS CANJEADOS</th>
+                        <th class="txcenter" sortable="TOTAL_REGALIA" (sort)="onSort($event)">TOTAL REGALIA</th>
+                        <th class="txcenter" sortable="USUARIO" (sort)="onSort($event)">USUARIO</th>      
+                        <th class="txcenter">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody *ngFor="let table of tables$ | async;let i=index">
+                    <tr>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="i+1" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.FECHA" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.CLIENTE" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.PUNTOS_CANJEADOS" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.TOTAL_REGALIA" [term]="service.searchTerm"></ngb-highlight>
+                          </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.USUARIO" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                          <button type="button" class="btn btn-warning" (click)="detRegalia(table); largeModal(largeDataModal)"><i class="mdi mdi-ballot"></i> Detalle</button>
+                        </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <!-- End table -->
+              <div class="row justify-content-md-between align-items-md-center mt-2">
+                <div class="col-sm-12 col-md-5">
+                  <div class="dataTables_info mb-2" id="tickets-table_info" role="status" aria-live="polite">Mostrando
+                    {{service.startIndex}} al
+                    {{service.endIndex}} de {{service.totalRecords}}
+                    entradas
+                  </div>
+                </div>
+                <!-- Pagination -->
+                <div class="col-sm-12 col-md-5">
+                  <div class="text-md-right float-md-end pagination-rounded">
+                    <ngb-pagination [collectionSize]="total$ | async" [(page)]="service.page" [pageSize]="service.pageSize">
+                    </ngb-pagination>
+                  </div>
+                </div>
+                <!-- End Pagination -->
+              </div>
+            </div>
+          </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de detalle de regalía-->
+<ng-template #largeDataModal let-modal>
+    <div class="modal-header bg-info">
+      <h5 class="modal-title mt-0 fnwth"><i class="mdi mdi-shopping"></i> ::. Detalle de Regalía de Productos de - {{datosRegalia}}.:: <i class="mdi mdi-shopping"></i></h5>
+      <button type="button" class="btn-close" (click)="modal.dismiss('Cross click')" aria-hidden="true"></button>
+    </div>
+    <div class="modal-body">
+        <div class="table-responsive">
+            <table id="basic-datatable" class="table table-bordered dt-responsive no-footer dtr-inline">
+                <thead>
+                    <tr class="btn-secondary fnwth">
+                        <th class="txcenter">No.</th>
+                        <th class="txcenter">Codigo</th>
+                        <th class="txcenter">Producto</th>   
+                        <th class="txcenter">Almacén</th>   
+                        <th class="txcenter">Cant. Regalía</th>
+                        <th class="txcenter">Valor Puntos</th>
+                        <th class="txcenter">Valor Regalía</th>
+                    </tr>
+                </thead>
+                <tbody *ngFor="let prod of arrRegProd; let i=index">
+                    <tr class="fnwtr">
+                        <td class="txcenter">
+                            <ngb-highlight [result]="i+1" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="prod.CODIGO" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="prod.PRODUCTO" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="prod.ALMACEN" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="prod.CANT_REGALIA" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="prod.VALOR_PUNTOS" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="prod.VALOR_REGALIA" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <form class="needs-validation" [formGroup]="detregaliaFrGr">
+            <div class="row">
+                <div class="col-md-9"></div>
+                <div class="col-md-3 mrgtop">
+                    <div class="mb-3 row">
+                        <label for="total" class="col-md-5 col-form-label flrh">Total Regalía:</label>
+                        <div class="col-md-7">
+                            <input class="form-control flrh fnwth" type="text" formControlName="total" id="total" readonly>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label for="totpuntoscanje" class="col-md-5 col-form-label flrh">Puntos Canje:</label>
+                        <div class="col-md-7">
+                            <input class="form-control flrh fnwth" type="text" formControlName="totpuntoscanje" id="totpuntoscanje" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div> 
+        </form>
+    </div>
+</ng-template>

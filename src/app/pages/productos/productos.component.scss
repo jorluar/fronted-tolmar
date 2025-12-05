@@ -1,0 +1,98 @@
+.pdg{
+    padding: 30px 15px 0px 15px;
+}
+
+.txcenter{
+    text-align: center;
+}
+
+.btnadp{
+    margin-top: 15px;
+    float: right;
+}
+
+.mrgtop{
+    margin-top: 20px;
+    float: right;
+}
+
+.mrgtop2{
+    margin-top: 25px
+}
+
+.mrgbott{
+    margin-bottom: 20px;
+}
+
+.btnrg{
+    text-align: right;
+}
+
+.input-file{
+    background-color: transparent;
+    position: relative;
+    height: 250px;
+    width: 250px;
+    border:solid 0px rgb(226 226 226);
+    cursor: pointer;
+    margin-bottom: 2rem;
+}
+
+
+.input-file:after{
+    content: "";
+    width: 100%;
+    height: 100%;
+    display: block;
+    background-color: #ffffff;
+    background-image: url('../../../assets/images/subir.png');
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 100px;
+    position: absolute;
+    top: 0;
+    cursor: pointer;
+
+}
+
+.preview-img{
+    position: relative;
+    top: 0;
+    background-color: #f9f9f9;
+}
+
+.preview-img img{
+    width: 250px;
+    height: 250px;
+    object-fit: contain;
+}
+
+.flr{
+    float: right
+}
+
+.mtop{
+    margin-top: 80px;
+    float: left;
+    display: inline;
+    text-align: left;
+    color:darkgoldenrod
+}
+
+.mrgrh{
+    margin-right: 5px;
+}
+
+.fnwtr{
+    font-weight: 600;
+}
+
+.fnwth{
+    font-weight: 800;
+}
+.mrglf{
+    margin-top: 25px;
+    float: left;
+    display: inline;
+    left: 0;
+}

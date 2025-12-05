@@ -1,0 +1,63 @@
+<div class="container-fluid">
+
+    <!-- start page title -->
+    <div class="bg-soft bg-info pdg">
+      <app-page-title title=" >> MANTENIMIENTO DE DESCUENTO / VENTAS POR CATEGORIA DE PRODUCTO <<" [breadcrumbItems]="breadCrumbItems"></app-page-title>
+    </div>
+    <!-- end page title -->  
+    <div class="row">
+        <div class="card">
+            <div class="card-body mb-30">
+                <h4 class="card-title"><i class="mdi mdi-book-edit"></i> ::. Complete los siguientes datos para crear descuento de venta por categoría .::</h4>
+                <hr/>
+                <form class="needs-validation" (ngSubmit)="SubmitDescuento()" [formGroup]="descuentoFrGr">
+                    <div class="row m-t-20">
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="fcca_id">Categoría</label>
+                                <ng-select 
+                                [items]="selectCt"
+                                bindLabel="nombre" 
+                                bindValue="id" 
+                                formControlName="fcca_id"
+                                [virtualScroll]="true"
+                                [ngClass]="{'is-invalid': submit && form.fcca_id.errors}" 
+                                ></ng-select>
+                                <div *ngIf="submit && form.fcca_id.errors" class="invalid-feedback">
+                                    <span *ngIf="form.fcca_id.errors.required">Seleccione una categoría!</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="vdescuento">% Descuento</label>
+                                <input type="number" class="form-control" formControlName="vdescuento" id="vdescuento" min="0" max="100" [ngClass]="{'is-invalid': submit && form.vdescuento.errors}">
+                                <div *ngIf="submit && form.vdescuento.errors" class="invalid-feedback">
+                                    <span *ngIf="form.vdescuento.errors.required">El porcentaje de descuento no puede quedar vacío!</span>
+                                    <span *ngIf="form.vdescuento.errors.min">Escriba un valor mayor a cero!</span>
+                                    <span *ngIf="form.vdescuento.errors.max">Escriba un valor menor o igual a 100!</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="vfechaf">Fecha final de descuento</label>
+                                <input type="date" class="form-control" id="vfechaf" formControlName="vfechaf"
+                                    [ngClass]="{'is-invalid': submit && form.vfechaf.errors}">
+                                <div *ngIf="submit && form.vfechaf.errors" class="invalid-feedback">
+                                    <span *ngIf="form.vfechaf.errors.required">Seleccione la fecha final del descuento!</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="button-items" style="margin-top: 25px; text-align: center; float: right;">
+                                <button class="btn btn-primary btn-rounded" type="submit"><i class="fas fa-save"></i> Registrar Descuento</button>
+                                <button class="btn btn-secondary btn-rounded m-l-10" type="button" (click)="ngOnInit()"><i class="mdi mdi-backup-restore"></i> Limpiar formulario</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

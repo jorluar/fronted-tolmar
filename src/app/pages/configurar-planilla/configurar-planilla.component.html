@@ -1,0 +1,166 @@
+<div class="container-fluid">
+
+    <!-- start page title -->
+    <div class="bg-soft bg-primary pdg">
+        <app-page-title title=" >> CONFIGURACIÓN DE PLANILLA DE EMPLEADOS <<" [breadcrumbItems]="breadCrumbItems"></app-page-title>
+    </div>
+    <!-- end page title -->  
+    <div class="row">
+      <div class="card">
+          <div class="card-body mb-30">
+            <h4 class="card-title"><i class="mdi mdi-book-edit"></i> ::. Consulte o actualice los tipos de ingreso y deducciones ::</h4>
+            <hr/>
+            <ul ngbNav #customNav="ngbNav" [activeId]="1" class="nav-tabs nav-tabs-custom nav-justified">
+                <li [ngbNavItem]="1" *ngIf="tabing">
+                  <a ngbNavLink>
+                    <span class="d-block d-sm-none"><i class="far fa-user"></i></span>
+                    <span class="d-none d-sm-block">Tipos de Ingreso</span>
+                  </a>
+                  <ng-template ngbNavContent>
+                    <ng-template [ngTemplateOutlet]="tabtipoin"></ng-template>
+                  </ng-template>
+                </li>
+                <li [ngbNavItem]="2" *ngIf="tabded">
+                    <a ngbNavLink>
+                      <span class="d-block d-sm-none"><i class="far fa-user"></i></span>
+                      <span class="d-none d-sm-block">Tipos de Deducción</span>
+                    </a>
+                    <ng-template ngbNavContent>
+                      <ng-template [ngTemplateOutlet]="tabtipode"></ng-template>
+                    </ng-template>
+                  </li>
+              </ul>
+              <div [ngbNavOutlet]="customNav"></div>
+          </div>
+      </div>
+    </div>
+</div>
+<ng-template #tabtipoin>
+    <form class="needs-validation mt-4" (ngSubmit)="submitTipoin()" [formGroup]="tipoIngresoFrGr">
+        <div class="row m-t-20">
+            <div class="col-md-3">
+                <div class="mb-3">
+                    <label for="fcti_nombre">Nombre</label>
+                    <input type="text" class="form-control" id="fcti_nombre" formControlName="fcti_nombre" placeholder="..nombre de ingreso" [ngClass]="{'is-invalid': submitin && formTi.fcti_nombre.errors}">
+                    <div *ngIf="submitin && formTi.fcti_nombre.errors" class="invalid-feedback">
+                        <span *ngIf="formTi.fcti_nombre.errors.required">El nombre del tipo de ingreso es requerido!</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="mb-3">
+                  <label for="fcti_estado">Estado</label>
+                  <div class="col-md-10">
+                      <select class="form-select" formControlName="fcti_estado">
+                          <option value="Habilitado">Habilitado</option>
+                          <option value="Deshabilitado">Deshabilitado</option>
+                      </select>
+                  </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="button-items" style="float: right;">
+                    <button class="btn btn-primary btn-rounded mt-4" type="submit"><i class="mdi mdi-book-sync"></i> {{txsubmitin}}</button>
+                </div>
+            </div>
+        </div>
+        <div class="row mrgtop">
+            <hr/>
+            <h3 class="card-title txcenter"><i class="bx bxs-shopping-bag"></i> ::. Tipos de Ingresos registrados .:: <i class="bx bxs-shopping-bag"></i></h3>
+            <hr/>
+            <div class="table-responsive">
+                <table id="basic-datatable" class="table table-bordered dt-responsive no-footer dtr-inline">
+                    <thead>
+                        <tr class="btn-dark">
+                            <th class="txcenter">Id</th>
+                            <th class="txcenter">Nombre</th>
+                            <th class="txcenter">Estado</th>      
+                            <th class="txcenter">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody *ngFor="let ingreso of arrTipoin; let i=index">
+                        <tr>
+                            <td class="txcenter">
+                                <ngb-highlight [result]="ingreso.fcti_id"></ngb-highlight>
+                            </td>
+                            <td class="txcenter">
+                                <ngb-highlight [result]="ingreso.fcti_nombre"></ngb-highlight>
+                            </td>
+                            <td class="txcenter">
+                                <ngb-highlight [result]="ingreso.fcti_estado"></ngb-highlight>
+                            </td>
+                            <td class="txcenter">
+                                <button type="button" class="btn btn-info" (click)="editpIngreso(ingreso)"><i class="mdi mdi-briefcase-edit"></i> Editar</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+</ng-template>
+<ng-template #tabtipode>
+    <form class="needs-validation mt-4" (ngSubmit)="submitTipode()" [formGroup]="tipoDeduccionFrGr">
+        <div class="row m-t-20">
+            <div class="col-md-4"></div>
+            <div class="col-md-3">
+                <div class="mb-3">
+                    <label for="fctd_nombre">Nombre</label>
+                    <input type="text" class="form-control" id="fctd_nombre" formControlName="fctd_nombre" placeholder="..nombre de deducción" [ngClass]="{'is-invalid': submitde && formTd.fctd_nombre.errors}">
+                    <div *ngIf="submitde && formTd.fctd_nombre.errors" class="invalid-feedback">
+                        <span *ngIf="formTd.fctd_nombre.errors.required">El nombre del tipo de deducción es requerido!</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="mb-3">
+                  <label for="fctd_estado">Estado</label>
+                  <div class="col-md-10">
+                      <select class="form-select" formControlName="fctd_estado">
+                          <option value="Habilitado">Habilitado</option>
+                          <option value="Deshabilitado">Deshabilitado</option>
+                      </select>
+                  </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="button-items" style="float: right;">
+                    <button class="btn btn-primary btn-rounded mt-4" type="submit"><i class="mdi mdi-book-sync"></i> {{txsubmitde}}</button>
+                </div>
+            </div>
+        </div>
+        <div class="row mrgtop">
+            <hr/>
+            <h3 class="card-title txcenter"><i class="bx bxs-shopping-bag"></i> ::. Tipos de deducciones registradas .:: <i class="bx bxs-shopping-bag"></i></h3>
+            <hr/>
+            <div class="table-responsive">
+                <table id="basic-datatable" class="table table-bordered dt-responsive no-footer dtr-inline">
+                    <thead>
+                        <tr class="btn-dark">
+                            <th class="txcenter">Id</th>
+                            <th class="txcenter">Nombre</th>
+                            <th class="txcenter">Estado</th>      
+                            <th class="txcenter">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody *ngFor="let deducc of arrTipode; let i=index">
+                        <tr>
+                            <td class="txcenter">
+                                <ngb-highlight [result]="deducc.fctd_id"></ngb-highlight>
+                            </td>
+                            <td class="txcenter">
+                                <ngb-highlight [result]="deducc.fctd_nombre"></ngb-highlight>
+                            </td>
+                            <td class="txcenter">
+                                <ngb-highlight [result]="deducc.fctd_estado"></ngb-highlight>
+                            </td>
+                            <td class="txcenter">
+                                <button type="button" class="btn btn-info" (click)="editpDeduccion(deducc)"><i class="mdi mdi-briefcase-edit"></i> Editar</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+</ng-template>

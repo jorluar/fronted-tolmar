@@ -1,0 +1,53 @@
+<div class="container-fluid">
+
+    <!-- start page title -->
+    <div class="bg-soft bg-info pdg">
+      <app-page-title title=" >> MANTENIMIENTO DE TIPOS DE PLANILLA <<" [breadcrumbItems]="breadCrumbItems"></app-page-title>
+    </div>
+    <!-- end page title -->  
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title"><i class="mdi mdi-developer-board"></i> ::. Tipos de Planilla registrados .:: <i class="mdi mdi-developer-board"></i></h3>
+                    <hr/>
+                    <!-- Table -->
+                    <div class="table-responsive">
+                        <table id="basic-datatable" class="table table-bordered dt-responsive nowrap datatables no-footer dtr-inline">
+                        <thead>
+                            <tr class="btn-dark">
+                                <th class="txcenter" sortable="id">No.</th>
+                                <th class="txcenter" sortable="fctn_nombre">Nombre</th>
+                                <th class="txcenter" sortable="fctn_frec_pago">Frec. Pago</th>
+                                <th class="txcenter" sortable="fctn_estado">Estado</th>        
+                                <th class="txcenter">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody *ngFor="let table of dataTipoPlan; let i=index">
+                            <tr>
+                                <td class="txcenter">
+                                    <ngb-highlight [result]="i+1"></ngb-highlight>
+                                </td>
+                                <td class="txcenter">
+                                    <ngb-highlight [result]="table.fctn_nombre"></ngb-highlight>
+                                </td>
+                                <td class="txcenter">
+                                    <ngb-highlight [result]="table.fctn_frec_pago"></ngb-highlight>
+                                </td>
+                                <td class="txcenter">
+                                    <ngb-highlight [result]="table.fctn_estado"></ngb-highlight>
+                                </td>
+                                <td class="txcenter">
+                                    <button type="button" class="btn btn-success" (click)="habTipo(table.fctn_id)" *ngIf="table.fctn_estado == 'Deshabilitado'"><i class="mdi mdi-toggle-switch"></i> Habilitar</button>
+                                    <button type="button" class="btn btn-secondary" (click)="dhabTipo(table.fctn_id)" *ngIf="table.fctn_estado == 'Habilitado'"><i class="mdi mdi-toggle-switch-off-outline"></i> Deshabilitar</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                        </table>
+                    </div>
+                    <!-- End table -->
+                </div>
+            </div>
+        </div>
+    </div>
+  </div>

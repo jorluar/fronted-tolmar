@@ -1,0 +1,62 @@
+<div class="container-fluid">
+
+    <!-- start page title --> 
+    <div class="bg-soft bg-success pdg">
+      <app-page-title title=" >> ESTACIÓN DE CONSULTA <<" [breadcrumbItems]="breadCrumbItems"></app-page-title>
+    </div>
+    <div class="row">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2"></div>
+                    <div class="col-md-2">
+                        <img src="assets/images/logo.jpg" alt="" class="FERRECAST" width="120" height="115">
+                    </div>
+                    <div class="col-md-6 mrgtp"> 
+                        <h1 class="card-title fontlg"><i class="dripicons-search"></i> ::.   ESCANEE CODIGO DE PRODUCTO   .:: <i class="mdi mdi-qrcode-scan"></i></h1>
+                    </div>
+                </div>
+                <hr/>
+                <form class="needs-validation" [formGroup]="searchProdFrGr">
+                    <div class="row mrgtop">
+                        <div class="row mrgtop">
+                            <p class="col-md-2 col-form-label txrg fontlg">CÓDIGO: </p>
+                            <div class="col-md-3">
+                                <input autofocus class="form-control fontlg" type="text" formControlName="fcpr_codigo" maxlength="50" placeholder="...####..." (blur)="getProducto()">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mrgtop" *ngIf="dvEmpty">
+                        <hr/>
+                        <div class="col-md-1"></div>
+                        <div class="col-md-8">
+                            <span class="alert alert-warning txcenter">¡Código de Producto no valido o no registrado en Sistema!</span>
+                        </div>
+                    </div>
+                    <div class="row mrgtop" *ngIf="dvProduct">
+                        <hr/>
+                        <div class="col-md-12">
+                            <div class="row">
+                                <p class="col-md-2 col-form-label txrg fontlg">DESCRIPCIÓN: </p>
+                                <div class="col-md-10">
+                                    <input class="form-control fontlg" type="text" formControlName="fcpr_nombre" readonly>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mrgtop" *ngIf="dvProduct">
+                        <hr/>
+                        <div class="col-md-12">
+                            <div class="mb-3 row">
+                                <p class="col-md-2 col-form-label txrg fontlg">PRECIO: </p>
+                                <div class="col-md-2">
+                                    <input class="form-control fontlg" type="text" formControlName="fcpr_precio_venta" readonly>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

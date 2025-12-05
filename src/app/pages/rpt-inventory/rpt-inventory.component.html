@@ -1,0 +1,220 @@
+<div class="container-fluid">
+
+    <!-- start page title --> 
+    <div class="bg-soft bg-info pdg">
+      <app-page-title title=" >> REPORTE DE INVENTARIO <<" [breadcrumbItems]="breadCrumbItems"></app-page-title>
+    </div>
+    <!-- end page title -->  
+    <div class="row">
+        <div class="card">
+            <div class="card-body mb-30">
+                <h4 class="card-title"><i class="mdi mdi-book-edit"></i> ::. Seleccione los parametros para generar el reporte de inventario .:: <i class="mdi mdi-book-edit"></i></h4>
+                <hr/>
+                <form class="needs-validation" (ngSubmit)="rptInventory()" [formGroup]="inventoryFrGr">
+                    <div class="row mrgt">
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="division">División</label>
+                                <div class="col-md-10">
+                                    <select class="form-select" formControlName="division" (change)="chDivision()">
+                                      <option value="All">Todos</option>
+                                      <option value="Específico">Específica</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3" *ngIf="dvdivision">
+                            <div class="mb-3">
+                                <label for="fcpf_id">Seleccione División</label>
+                                <ng-select 
+                                [items]="selectDv"
+                                bindLabel="nombre" 
+                                bindValue="id" 
+                                formControlName="fcds_id"
+                                [virtualScroll]="true"
+                                [ngClass]="{'is-invalid': vdivision}"
+                                ></ng-select>
+                                <div *ngIf="vdivision" class="invalid-feedback">
+                                    <span>Seleccione una división!</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                          <div class="mb-3">
+                              <label for="categoria">Categoría</label>
+                              <div class="col-md-10">
+                                  <select class="form-select" formControlName="categoria" (change)="chCategory()">
+                                    <option value="All">Todos</option>
+                                    <option value="Específico">Específica</option>
+                                  </select>
+                              </div>
+                          </div>
+                        </div>
+                        <div class="col-md-3" *ngIf="dvcateg">
+                            <div class="mb-3">
+                                <label for="fcca_id">Seleccione Categoría</label>
+                                <ng-select 
+                                [items]="selectCt"
+                                bindLabel="nombre" 
+                                bindValue="id" 
+                                formControlName="fcca_id"
+                                [virtualScroll]="true"
+                                [ngClass]="{'is-invalid': vcateg}"
+                                ></ng-select>
+                                <div *ngIf="vcateg" class="invalid-feedback">
+                                    <span>Seleccione una categoría!</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                          <div class="mb-3">
+                              <label for="almacen">Almacenes</label>
+                              <div class="col-md-10">
+                                  <select class="form-select" formControlName="almacen" (change)="chAlmacen()">
+                                    <option value="All">Todos</option>
+                                    <option value="Específico">Específico</option>
+                                  </select>
+                              </div>
+                          </div>
+                        </div>
+                        <div class="col-md-3" *ngIf="dvalmac">
+                            <div class="mb-3">
+                                <label for="fcal_id">Seleccione Almacen</label>
+                                <ng-select 
+                                [items]="selectAm"
+                                bindLabel="nombre" 
+                                bindValue="id" 
+                                formControlName="fcal_id"
+                                [virtualScroll]="true"
+                                [ngClass]="{'is-invalid': valmac}"
+                                ></ng-select>
+                                <div *ngIf="valmac" class="invalid-feedback">
+                                    <span>Seleccione un almacen!</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3"></div>
+                        <div class="col-md-3 mrgtb">
+                            <div class="button-items">
+                                <button class="btn btn-primary btn-rounded" type="submit"><i class="mdi mdi-book-sync"></i> Generar Reporte</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mrgtb">
+                            <span class="alert alert-warning" *ngIf="emptyInventory">>> No se encontraron registros con los parametros seleccionados <<</span>
+                        </div>
+                    </div> 
+                  </form>
+                  <div class="row mrgtb" *ngIf="tbInventory">
+                      <div class="col-12">
+                        <div class="card">
+                          <div class="card-body">
+                            <div class="row mb-3">
+                              <div class="col-md-10">
+                                <h3 class="card-title"><i class="mdi mdi-blur-linear"></i> ::. Reporte de Inventario de Productos .:: <i class="mdi mdi-blur-linear"></i></h3>
+                              </div>
+                              <div class="col-md-2 btnrg">
+                                  <button class="btn btn-success" (click)="expExInv()"><i class="mdi mdi-file-excel"></i> Exportar a Excel</button>
+                              </div>
+                              <hr/>
+                            </div>
+                            <div class="row mb-md-2 mrgtb">
+                              <div class="col-sm-12 col-md-6">
+                                <div class="dataTables_length" id="tickets-table_length">
+                                  <label
+                                    class="d-inline-flex align-items-center">Mostrando
+                                    <select name="tickets-table_length" aria-controls="tickets-table" name="pageSize"
+                                      [(ngModel)]="service.pageSize" class="form-control form-control-sm mx-2">
+                                      <option [ngValue]="10">10</option>
+                                      <option [ngValue]="25">25</option>
+                                      <option [ngValue]="50">50</option>
+                                      <option [ngValue]="100">100</option>
+                                    </select> Entradas</label></div>
+                              </div>
+                              <!-- Search -->
+                              <div class="col-sm-12 col-md-6">
+                                <div id="tickets-table_filter" class="dataTables_filter text-md-end"><label
+                                    class="d-inline-flex align-items-center">Buscar:
+                                    <input type="text" name="searchTerm" class="form-control form-control-sm ms-2"
+                                      aria-controls="tickets-table" [(ngModel)]="service.searchTerm"></label></div>
+                              </div>
+                              <!-- End search -->
+                            </div>
+                            <!-- Table -->
+                            <div class="table-responsive">
+                              <table id="basic-datatable" class="table table-bordered dt-responsive nowrap datatables no-footer dtr-inline">
+                                <thead>
+                                  <tr class="btn-dark">
+                                    <th class="txcenter" sortable="CODIGO" (sort)="onSort($event)">Código</th>
+                                    <th class="txcenter" sortable="PRODUCTO" (sort)="onSort($event)">Producto</th>
+                                    <th class="txcenter" sortable="DIVISION" (sort)="onSort($event)">División</th>
+                                    <th class="txcenter" sortable="CATEGORIA" (sort)="onSort($event)">Categoría</th>
+                                    <th class="txcenter" sortable="ALMACEN" (sort)="onSort($event)">Almacen</th>
+                                    <th class="txcenter" sortable="CANTIDAD" (sort)="onSort($event)">Cantidad</th>
+                                    <th class="txcenter" sortable="STOCK_GENERAL" (sort)="onSort($event)">STOCK</th>
+                                    <th class="txcenter" sortable="PRECIO_COSTO" (sort)="onSort($event)">PRECIO_COSTO</th>
+                                    <th class="txcenter" sortable="PRECIO_VENTA" (sort)="onSort($event)">PRECIO_VENTA</th>
+                                  </tr>
+                                </thead>
+                                <tbody *ngFor="let table of tables$ | async">
+                                  <tr>
+                                      <td class="txcenter">
+                                          <ngb-highlight [result]="table.CODIGO" [term]="service.searchTerm"></ngb-highlight>
+                                      </td>
+                                      <td class="txcenter">
+                                          <ngb-highlight [result]="table.PRODUCTO" [term]="service.searchTerm"></ngb-highlight>
+                                      </td>
+                                      <td class="txcenter">
+                                          <ngb-highlight [result]="table.DIVISION" [term]="service.searchTerm"></ngb-highlight>
+                                      </td>
+                                      <td class="txcenter">
+                                          <ngb-highlight [result]="table.CATEGORIA" [term]="service.searchTerm"></ngb-highlight>
+                                      </td>
+                                      <td class="txcenter">
+                                          <ngb-highlight [result]="table.ALMACEN" [term]="service.searchTerm"></ngb-highlight>
+                                      </td>
+                                      <td class="txcenter">
+                                        <ngb-highlight [result]="table.CANTIDAD" [term]="service.searchTerm"></ngb-highlight>
+                                      </td>
+                                      <td class="txcenter">
+                                        <ngb-highlight [result]="table.STOCK_GENERAL" [term]="service.searchTerm"></ngb-highlight>
+                                    </td>
+                                    <td class="txcenter">
+                                      <ngb-highlight [result]="table.PRECIO_COSTO | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                                   </td>
+                                   <td class="txcenter">
+                                    <ngb-highlight [result]="table.PRECIO_VENTA | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                                 </td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </div>
+                            <!-- End table -->
+                            <div class="row justify-content-md-between align-items-md-center mt-2">
+                              <div class="col-sm-12 col-md-5">
+                                <div class="dataTables_info mb-2" id="tickets-table_info" role="status" aria-live="polite">Mostrando
+                                  {{service.startIndex}} al
+                                  {{service.endIndex}} de {{service.totalRecords}}
+                                  entradas
+                                </div>
+                              </div>
+                              <!-- Pagination -->
+                              <div class="col-sm-12 col-md-5">
+                                <div class="text-md-right float-md-end pagination-rounded">
+                                  <ngb-pagination [collectionSize]="total$ | async" [(page)]="service.page" [pageSize]="service.pageSize">
+                                  </ngb-pagination>
+                                </div>
+                              </div>
+                              <!-- End Pagination -->
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                  </div>
+            </div>
+        </div>
+    </div>
+</div>

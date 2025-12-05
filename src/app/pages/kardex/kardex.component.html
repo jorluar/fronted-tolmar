@@ -1,0 +1,186 @@
+<div class="container-fluid">
+
+    <!-- start page title -->
+    <div class="bg-soft bg-info pdg">
+      <app-page-title title=" >> KARDEX DE PRODUCTOS <<" [breadcrumbItems]="breadCrumbItems"></app-page-title>
+    </div>
+    <!-- end page title -->
+    <div class="row">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-body">
+              <h3 class="card-title"><i class="mdi mdi-book-education"></i> ::. Transacciones de productos registradas .::</h3>
+              <hr/>
+              <form class="needs-validation" (ngSubmit)="getKardex()" [formGroup]="kardexFrGr">
+                <div class="row">
+                  <div class="col-md-2">
+                    <div class="mb-3">
+                        <label for="fechai">Fecha Inicio</label>
+                        <input type="date" class="form-control" id="fechai" formControlName="fechai"
+                            [ngClass]="{'is-invalid': submit && form.fechai.errors}">
+                        <div *ngIf="submit && form.fechai.errors" class="invalid-feedback">
+                            <span *ngIf="form.fechai.errors.required">Seleccione la fecha inicial!</span>
+                        </div>
+                    </div>
+                  </div>
+                  <div class="col-md-2">
+                      <div class="mb-3">
+                          <label for="fechaf">Fecha Final</label>
+                          <input type="date" class="form-control" id="fechaf" formControlName="fechaf"
+                              [ngClass]="{'is-invalid': submit && form.fechaf.errors}">
+                          <div *ngIf="submit && form.fechaf.errors" class="invalid-feedback">
+                              <span *ngIf="form.fechaf.errors.required">Seleccione la fecha final!</span>
+                          </div>
+                      </div>
+                  </div>
+                  <div class="col-md-3">
+                      <div class="mb-3">
+                          <label for="tipo">Filtro</label>
+                          <div class="col-md-10">
+                              <select class="form-select" formControlName="filtro" (change)="chFiltro()">
+                                  <option value="All">Todos los Productos</option>
+                                  <option value="One">Producto específico</option>
+                              </select>
+                          </div>
+                      </div>
+                  </div>
+                  <div class="col-md-5" *ngIf="dvproducto">
+                    <div class="mb-3">
+                      <label for="fcpr_id">Producto</label>
+                      <ng-select 
+                      [items]="selectPr"
+                      bindLabel="nombre" 
+                      bindValue="id" 
+                      formControlName="fcpr_id"
+                      [virtualScroll]="true"
+                      [ngClass]="{'is-invalid': vproduct}"
+                      ></ng-select>
+                      <div *ngIf="vproduct" class="invalid-feedback">
+                          <span>Seleccione un producto!</span>
+                      </div>
+                    </div>
+                  </div> 
+                </div>
+                <div class="row mrgtop3">
+                  <div class="col-md-10">
+                    <span class="alert alert-warning pdgm" *ngIf="emptyRpt">>> No se encontraron registros con los parámetros ingresados! <<</span>
+                  </div>
+                  <div class="col-md-2">
+                    <div class="button-items" style="margin-top: 5px; text-align: center; float: right;">
+                        <button class="btn btn-primary btn-rounded" type="submit"><i class="fas fa-save"></i> Consultar</button>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+            <div class="card-body" *ngIf="consKdx">
+              <div class="row">
+                <hr>
+                <div class="col-md-10">
+                    <h3 class="card-title" *ngIf="htipo"><i class="mdi mdi-transfer"></i> ::. Kardex de Producto del {{vfechai}} al {{vfechaf}} .:: <i class="mdi mdi-transfer"></i></h3>
+                    <h3 class="card-title" *ngIf="!htipo"><i class="mdi mdi-transfer"></i> ::. Kardex de Producto >>{{nproducto}}<< del {{vfechai}} al {{vfechaf}} .:: <i class="mdi mdi-transfer"></i></h3>
+                </div>
+                <div class="col-md-2 btnrg">
+                    <button class="btn btn-success" (click)="exportToExcel()"><i class="mdi mdi-file-excel"></i> Exportar a Excel</button>
+                </div>
+              </div>
+              <div class="row mb-md-2 mrgtop">
+                <div class="col-sm-12 col-md-6">
+                  <div class="dataTables_length" id="tickets-table_length">
+                    <label
+                      class="d-inline-flex align-items-center">Mostrando
+                      <select name="tickets-table_length" aria-controls="tickets-table" name="pageSize"
+                        [(ngModel)]="service.pageSize" class="form-control form-control-sm mx-2">
+                        <option [ngValue]="10">10</option>
+                        <option [ngValue]="25">25</option>
+                        <option [ngValue]="50">50</option>
+                        <option [ngValue]="100">100</option>
+                        <option [ngValue]="250">250</option>
+                        <option [ngValue]="500">500</option>
+                      </select> Entradas</label></div>
+                </div>
+                <!-- Search -->
+                <div class="col-sm-12 col-md-6">
+                  <div id="tickets-table_filter" class="dataTables_filter text-md-end"><label
+                      class="d-inline-flex align-items-center">Buscar:
+                      <input type="text" name="searchTerm" class="form-control form-control-sm ms-2"
+                        aria-controls="tickets-table" [(ngModel)]="service.searchTerm"></label></div>
+                </div>
+                <!-- End search -->
+              </div>
+              <!-- Table -->
+              <div class="table-responsive mrgtop2">
+                <table id="basic-datatable" class="table table-bordered dt-responsive nowrap datatables no-footer dtr-inline">
+                  <thead>
+                    <tr class="btn-dark">
+                        <th class="txcenter" sortable="No" (sort)="onSort($event)">No.</th>
+                        <th class="txcenter" sortable="Fecha" (sort)="onSort($event)">Fecha</th>
+                        <th class="txcenter" sortable="Transaccion" (sort)="onSort($event)">Transacción</th>
+                        <th class="txcenter" sortable="Tipo" (sort)="onSort($event)">Tipo</th>
+                        <th class="txcenter" sortable="Codigo" (sort)="onSort($event)">Codigo</th>
+                        <th class="txcenter" sortable="Producto" (sort)="onSort($event)">Nombre</th>
+                        <th class="txcenter" sortable="Cantidad" (sort)="onSort($event)">Cantidad</th>
+                        <th class="txcenter" sortable="Precio_costo" (sort)="onSort($event)">Prec. Costo</th>
+                        <th class="txcenter" sortable="Precio_venta" (sort)="onSort($event)">Prec. Venta</th>
+                        <th class="txcenter" sortable="Almacen" (sort)="onSort($event)">Almacén</th>
+                    </tr>
+                  </thead>
+                  <tbody *ngFor="let table of tables$ | async;let i=index">
+                    <tr>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="i + 1" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.Fecha | date: 'dd/MM/YYYY'" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.Transaccion" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                          <ngb-highlight [result]="table.Tipo" [term]="service.searchTerm"></ngb-highlight>
+                      </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.Codigo" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.Producto" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.Cantidad" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.Precio_Costo" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.Precio_Venta" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                          <ngb-highlight [result]="table.Almacen" [term]="service.searchTerm"></ngb-highlight>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <!-- End table -->
+              <div class="row justify-content-md-between align-items-md-center mt-2">
+                <div class="col-sm-12 col-md-5">
+                  <div class="dataTables_info mb-2" id="tickets-table_info" role="status" aria-live="polite">Mostrando
+                    {{service.startIndex}} al
+                    {{service.endIndex}} de {{service.totalRecords}}
+                    entradas
+                  </div>
+                </div>
+                <!-- Pagination -->
+                <div class="col-sm-12 col-md-5">
+                  <div class="text-md-right float-md-end pagination-rounded">
+                    <ngb-pagination [collectionSize]="total$ | async" [(page)]="service.page" [pageSize]="service.pageSize">
+                    </ngb-pagination>
+                  </div>
+                </div>
+                <!-- End Pagination -->
+              </div>
+            </div>
+          </div>
+        </div>
+    </div>
+  </div>

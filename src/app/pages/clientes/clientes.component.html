@@ -1,0 +1,265 @@
+<div class="container-fluid">
+
+    <!-- start page title -->
+    <div class="bg-soft bg-info pdg">
+      <app-page-title title=" >> MANTENIMIENTO DE CLIENTES <<" [breadcrumbItems]="breadCrumbItems"></app-page-title>
+    </div>
+    <!-- end page title -->  
+    <div class="row">
+      <div class="card">
+          <div class="card-body mb-30">
+            <h4 class="card-title"><i class="mdi mdi-book-edit"></i> ::. Complete los siguientes datos para crear un nuevo cliente .:: <i class="mdi mdi-book-edit"></i></h4>
+            <hr/>
+            <form class="needs-validation" (ngSubmit)="SubmitCliente()" [formGroup]="clienteFrGr">
+                <div class="row m-t-20">
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                          <label for="fccl_primer_nombre">Primer nombre</label>
+                          <input type="text" class="form-control" id="fccl_primer_nombre" formControlName="fccl_primer_nombre"
+                              [ngClass]="{'is-invalid': submit && form.fccl_primer_nombre.errors}" maxlength="100">
+                          <div *ngIf="submit && form.fccl_primer_nombre.errors" class="invalid-feedback">
+                              <span *ngIf="form.fccl_primer_nombre.errors.required">Escriba el primer nombre del cliente!</span>
+                          </div>
+                          <div *ngIf="dvclicomp">
+                            <span>El nombre completo ingresado del cliente ya existe!</span>
+                          </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                        <label for="fccl_segundo_nombre">Segundo Nombre</label>
+                        <input type="text" class="form-control" id="fccl_segundo_nombre" formControlName="fccl_segundo_nombre" maxlength="100">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="fccl_primer_apellido">Primer apellido</label>
+                            <input type="text" class="form-control" id="fccl_primer_apellido" formControlName="fccl_primer_apellido"
+                            [ngClass]="{'is-invalid': submit && form.fccl_primer_apellido.errors}" maxlength="100">
+                            <div *ngIf="submit && form.fccl_primer_apellido.errors" class="invalid-feedback">
+                                <span *ngIf="form.fccl_primer_apellido.errors.required">Escriba el primer apellido del cliente!</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="fccl_segundo_apellido">Segundo apellido</label>
+                            <input type="text" class="form-control" id="fccl_segundo_apellido" formControlName="fccl_segundo_apellido" maxlength="100">
+                        </div>
+                    </div>
+                </div>
+                <div class="row m-t-20">
+                  <div class="col-md-3">
+                      <div class="mb-3">
+                          <label for="fccl_identidad">Identidad</label>
+                          <input type="text" class="form-control" id="fccl_identidad" formControlName="fccl_identidad"
+                          onKeyPress="if(this.value.length==13) return false;" mask="0000000000000">
+                      </div>
+                      <div class="mb-3" *ngIf="dvident">
+                        <small class="alert alert-danger">
+                          ¡Identidad ya ha sido registrada!
+                        </small>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="mb-3">
+                        <label for="fccl_rtn">RTN</label>
+                        <input type="text" class="form-control" id="fccl_rtn" formControlName="fccl_rtn"
+                        onKeyPress="if(this.value.length==13) return false;">
+                    </div>
+                    <div class="mb-3" *ngIf="dvrtn">
+                      <small class="alert alert-danger">
+                        ¡RTN ya ha sido registrado!
+                      </small>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                      <div class="mb-3">
+                          <label for="fccl_telefono">No. Teléfono</label>
+                          <input type="text" class="form-control" id="fccl_telefono" formControlName="fccl_telefono" mask="0000-0000" prefix="+504 ">
+                      </div>
+                  </div>
+                  <div class="col-md-3">
+                      <div class="mb-3">
+                          <label for="fccl_correo">Correo</label>
+                          <input type="text" class="form-control" id="fccl_correo" formControlName="fccl_correo" [ngClass]="{'is-invalid': submit && form.fccl_correo.errors}" maxlength="50">
+                          <div *ngIf="submit && form.fccl_correo.errors" class="invalid-feedback">
+                            <span *ngIf="form.fccl_correo.errors.pattern">Escriba un correo valido!</span>
+                        </div>
+                      </div>
+                  </div>
+                </div>
+                <div class="row m-t-20">
+                  <div class="col-md-3">
+                    <div class="mb-3">
+                        <label for="fccl_credito">Otorgar Crédito</label>
+                        <div class="col-md-10">
+                          <select class="form-select" formControlName="fccl_credito" (change)="chCredito()">
+                              <option value="Si">Si</option>
+                              <option value="No">No</option>
+                          </select>
+                      </div>
+                    </div>
+                </div>
+                <div class="col-md-3" *ngIf="otcredito">
+                  <div class="mb-3">
+                      <label for="fccl_limite_credito">Limite de crédito</label>
+                      <input type="number" class="form-control" id="fccl_limite_credito" formControlName="fccl_limite_credito" [ngClass]="{'is-invalid': submit && vcredito}">
+                      <div *ngIf="vcredito">
+                        <span>Escriba un valor mayor a cero!</span>
+                      </div> 
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="mb-3">
+                      <label for="fccl_direccion">Dirección exacta</label>
+                      <textarea class="form-control" id="fccl_direccion" rows="3" formControlName="fccl_direccion" maxlength="255"></textarea>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="mb-3">
+                    <label for="fccl_estado">Estado</label>
+                    <div class="col-md-10">
+                        <select class="form-select" formControlName="fccl_estado">
+                          <option value="Habilitado">Habilitado</option>
+                          <option value="Deshabilitado">Deshabilitado</option>
+                        </select>
+                    </div>
+                  </div>
+                </div> 
+              </div>
+              <div class="row">
+                <div class="col-md-3">
+                  <div class="mb-3">
+                    <label for="fccl_direccion_envio">Dirección Entrega</label>
+                    <textarea class="form-control" id="fccl_direccion_envio" rows="3" formControlName="fccl_direccion_envio" maxlength="255"></textarea>
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <div class="mb-3">
+                    <label for="fccl_mayorista">¿Mayorista?</label>
+                    <div class="col-md-10">
+                        <select class="form-select" formControlName="fccl_mayorista">
+                          <option value="Si">Si</option>
+                          <option value="No">No</option>
+                        </select>
+                    </div>
+                  </div>
+                </div> 
+                <div class="col-md-3">
+                  <div class="mb-3" *ngIf="dvsalpos">
+                    <label for="fccl_saldo_positivo">Saldo Positivo</label>
+                    <input type="number" class="form-control" id="fccl_saldo_positivo" formControlName="fccl_saldo_positivo" [ngClass]="{'is-invalid': submit}" [min]="0">
+                    <div *ngIf="submit && form.fccl_saldo_positivo.errors" class="invalid-feedback">
+                      <span *ngIf="form.fccl_saldo_positivo.errors.required">Escriba un valor mayor o igual a cero!</span>
+                      <span *ngIf="form.fccl_saldo_positivo.errors.min">Escriba un valor mayor o igual a cero!</span>
+                    </div> 
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="button-items mrgtp">
+                    <button class="btn btn-primary btn-rounded" type="submit"><i class="fas fa-save"></i> {{txsubmit}}</button>
+                    <button class="btn btn-secondary btn-rounded m-l-10" type="button" (click)="ngOnInit()"><i class="mdi mdi-backup-restore"></i> Limpiar formulario</button>
+                  </div>
+                </div>
+              </div>
+            </form> 
+          </div>
+      </div>
+    </div>
+    <div class="row">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-body">
+              <h3 class="card-title"><i class="dripicons-user-group"></i> ::. Lista de Clientes registrados .:: <i class="dripicons-user-group"></i></h3>
+              <hr/>
+              <div class="row mb-md-2">
+                <div class="col-sm-12 col-md-6">
+                  <div class="dataTables_length" id="tickets-table_length">
+                    <label
+                      class="d-inline-flex align-items-center">Mostrando
+                      <select name="tickets-table_length" aria-controls="tickets-table" name="pageSize"
+                        [(ngModel)]="service.pageSize" class="form-control form-control-sm mx-2">
+                        <option [ngValue]="10">10</option>
+                        <option [ngValue]="25">25</option>
+                        <option [ngValue]="50">50</option>
+                        <option [ngValue]="100">100</option>
+                      </select> Entradas</label></div>
+                </div>
+                <!-- Search -->
+                <div class="col-sm-12 col-md-6">
+                  <div id="tickets-table_filter" class="dataTables_filter text-md-end"><label
+                      class="d-inline-flex align-items-center">Buscar:
+                      <input type="text" name="searchTerm" class="form-control form-control-sm ms-2"
+                        aria-controls="tickets-table" [(ngModel)]="service.searchTerm"></label></div>
+                </div>
+                <!-- End search -->
+              </div>
+              <!-- Table -->
+              <div class="table-responsive">
+                <table id="basic-datatable" class="table table-bordered dt-responsive nowrap datatables no-footer dtr-inline">
+                  <thead>
+                    <tr class="btn-dark">
+                      <th class="txcenter" sortable="fccl_nombre_completo" (sort)="onSort($event)">Nombre completo</th>
+                      <th class="txcenter" sortable="fccl_identidad" (sort)="onSort($event)">Identidad</th>
+                      <th class="txcenter" sortable="fccl_telefono" (sort)="onSort($event)">Teléfono</th>
+                      <th class="txcenter" sortable="fccl_correo" (sort)="onSort($event)">Correo</th>
+                      <th class="txcenter" sortable="fccl_limite_credito" (sort)="onSort($event)">Limite Crédito</th>
+                      <th class="txcenter" sortable="fccl_credito_actual" (sort)="onSort($event)">Crédito actual</th>
+                      <th class="txcenter" sortable="fccl_credito_disponible" (sort)="onSort($event)">Crédito disponible</th>
+                      <th class="txcenter">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody *ngFor="let table of tables$ | async">
+                    <tr>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.fccl_nombre_completo" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.fccl_identidad" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.fccl_telefono" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.fccl_correo" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.fccl_limite_credito | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                          <ngb-highlight [result]="table.fccl_credito_actual | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                      </td>
+                      <td class="txcenter">
+                        <ngb-highlight [result]="table.creditods | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                    </td>
+                        <td class="txcenter">
+                          <button type="button" class="btn btn-info" (click)="editCliente(table)"><i class="mdi mdi-account-edit"></i> Editar</button>
+                        </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <!-- End table -->
+              <div class="row justify-content-md-between align-items-md-center mt-2">
+                <div class="col-sm-12 col-md-5">
+                  <div class="dataTables_info mb-2" id="tickets-table_info" role="status" aria-live="polite">Mostrando
+                    {{service.startIndex}} al
+                    {{service.endIndex}} de {{service.totalRecords}}
+                    entradas
+                  </div>
+                </div>
+                <!-- Pagination -->
+                <div class="col-sm-12 col-md-5">
+                  <div class="text-md-right float-md-end pagination-rounded">
+                    <ngb-pagination [collectionSize]="total$ | async" [(page)]="service.page" [pageSize]="service.pageSize">
+                    </ngb-pagination>
+                  </div>
+                </div>
+                <!-- End Pagination -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+  </div>

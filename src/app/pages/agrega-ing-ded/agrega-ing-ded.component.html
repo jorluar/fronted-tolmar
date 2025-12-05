@@ -1,0 +1,209 @@
+<div class="container-fluid">
+
+    <!-- start page title -->
+    <div class="bg-soft bg-info pdg">
+      <app-page-title title=" >> AGREGAR INGRESOS/DEDUCCIONES A PLANILLA DE PAGO <<" [breadcrumbItems]="breadCrumbItems"></app-page-title>
+    </div>
+    <!-- end page title -->  
+    <div class="row">
+      <div class="card">
+            <div class="card-body mb-30">
+                <h4 class="card-title"><i class="mdi mdi-book-edit"></i> ::. Complete los siguientes datos para crear un nuevo empleado .::</h4>
+                <hr/>
+                <form class="needs-validation" (ngSubmit)="submitIngDed()" [formGroup]="ingdedFrGr">
+                    <div class="row m-t-20">
+                        <div class="col-md-2">
+                            <div class="mb-3">
+                              <label for="fcdpn_tipo">Tipo de movimiento</label>
+                              <div class="col-md-10">
+                                  <select class="form-select" formControlName="fcdpn_tipo" (change)="chtipom()">
+                                      <option value="Ingreso">Ingreso</option>
+                                      <option value="Deducción">Deducción</option>
+                                  </select>
+                              </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="fccl_id">Seleccione Planilla</label>
+                                <ng-select 
+                                [items]="selectPg"
+                                bindLabel="nombre" 
+                                bindValue="id" 
+                                formControlName="fcpn_id"
+                                (change)="lsPlanilla()"
+                                [virtualScroll]="true"
+                                [ngClass]="{'is-invalid': submit && form.fcpn_id.errors}"
+                                ></ng-select>
+                                <div *ngIf="submit && form.fcpn_id.errors" class="invalid-feedback">
+                                    <span *ngIf="form.fcpn_id.errors.required">Seleccione una planilla!</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="fccl_id">Seleccione Empleado</label>
+                                <ng-select 
+                                [items]="selectEmp"
+                                bindLabel="nombre" 
+                                bindValue="id" 
+                                formControlName="fcem_id"
+                                [virtualScroll]="true"
+                                [ngClass]="{'is-invalid': submit && form.fcem_id.errors}"
+                                ></ng-select>
+                                <div *ngIf="submit && form.fcem_id.errors" class="invalid-feedback">
+                                    <span *ngIf="form.fcem_id.errors.required">Seleccione un empleado!</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3" *ngIf="tpingreso">
+                            <div class="mb-3">
+                                <label for="fccl_id">Tipo Ingreso</label>
+                                <ng-select 
+                                [items]="selectTi"
+                                bindLabel="nombre" 
+                                bindValue="id" 
+                                formControlName="id_ingreso"
+                                (change)="chIngDed()"
+                                [virtualScroll]="true"
+                                [ngClass]="{'is-invalid': submit && vtingreso}"
+                                ></ng-select>
+                                <div *ngIf="submit && vtingreso" class="invalid-feedback">
+                                    <span>Seleccione un tipo de ingreso!</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3" *ngIf="!tpingreso">
+                            <div class="mb-3">
+                                <label for="fccl_id">Tipo Deducción</label>
+                                <ng-select 
+                                [items]="selectTd"
+                                bindLabel="nombre" 
+                                bindValue="id" 
+                                formControlName="id_deduccion"
+                                [virtualScroll]="true"
+                                (change)="chIngDed()"
+                                [ngClass]="{'is-invalid': submit && vtdeducc}"
+                                ></ng-select>
+                                <div *ngIf="submit && vtdeducc" class="invalid-feedback">
+                                    <span>Seleccione un tipo de deducción!</span>
+                                </div>
+                            </div> 
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label for="fcdpn_valor">Monto</label>
+                            <div class="input-group">
+                                <div class="input-group-text"><i class="bx bx-calculator"></i></div>
+                                <input type="number" class="form-control input-lg" formControlName="fcdpn_valor" min="0" [ngClass]="{'is-invalid': submit && form.fcdpn_valor.errors}">
+                                <div *ngIf="submit && form.fcdpn_valor.errors" class="invalid-feedback">
+                                    <span *ngIf="form.fcdpn_valor.errors.required">Ingrese un monto!</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mrgtop2">
+                          <div *ngIf="vtxing">
+                            <small class="alert alert-warning">Ya existe el ingreso seleccionado para el empleado y período de planilla elegida!</small>
+                          </div>
+                          <div *ngIf="vtxded">
+                            <small class="alert alert-warning">Ya existe la deducción seleccionada para el empleado y período de planilla elegida!</small>
+                          </div>
+                        </div>
+                        <div class="col-md-3 button-items btnadp">
+                            <button class="btn btn-success btn-rounded btnadp" type="submit"><i class="fas fa-save"></i> {{txsubmit}}</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="row" *ngIf="dvingded">
+        <hr>
+        <div class="col-12">
+            <div class="card">
+              <div class="card-body">
+                <h3 class="card-title"><i class="fas fa-users"></i> ::. Ingresos / Deducciones de empleados, {{nameplani}} .::</h3>
+                <hr/>
+                <div class="row mb-md-2">
+                  <div class="col-sm-12 col-md-6">
+                    <div class="dataTables_length" id="tickets-table_length">
+                      <label
+                        class="d-inline-flex align-items-center">Mostrando
+                        <select name="tickets-table_length" aria-controls="tickets-table" name="pageSize"
+                          [(ngModel)]="service.pageSize" class="form-control form-control-sm mx-2">
+                          <option [ngValue]="10">10</option>
+                          <option [ngValue]="25">25</option>
+                          <option [ngValue]="50">50</option>
+                          <option [ngValue]="100">100</option>
+                        </select> Entradas</label></div>
+                  </div>
+                  <!-- Search -->
+                  <div class="col-sm-12 col-md-6">
+                    <div id="tickets-table_filter" class="dataTables_filter text-md-end"><label
+                        class="d-inline-flex align-items-center">Buscar:
+                        <input type="text" name="searchTerm" class="form-control form-control-sm ms-2"
+                          aria-controls="tickets-table" [(ngModel)]="service.searchTerm"></label></div>
+                  </div>
+                  <!-- End search -->
+                </div>
+                <!-- Table -->
+                <div class="table-responsive">
+                  <table id="basic-datatable" class="table table-bordered dt-responsive nowrap datatables no-footer dtr-inline">
+                    <thead>
+                      <tr class="btn-dark">
+                        <th class="txcenter" sortable="nomina" (sort)="onSort($event)">Nómina</th>
+                        <th class="txcenter" sortable="fcpn_periodo" (sort)="onSort($event)">Periodo</th>
+                        <th class="txcenter" sortable="nempleado" (sort)="onSort($event)">Empleado</th>
+                        <th class="txcenter" sortable="fcdpn_tipo" (sort)="onSort($event)">Tipo</th>
+                        <th class="txcenter" sortable="transaccion" (sort)="onSort($event)">Nombre transacción</th>
+                        <th class="txcenter" sortable="fcdpn_valor" (sort)="onSort($event)">Valor</th>
+                      </tr>
+                    </thead>
+                    <tbody *ngFor="let table of tables$ | async">
+                      <tr>
+                            <td class="txcenter">
+                                <ngb-highlight [result]="table.nomina" [term]="service.searchTerm"></ngb-highlight>
+                            </td>
+                            <td class="txcenter">
+                                <ngb-highlight [result]="table.fcpn_periodo" [term]="service.searchTerm"></ngb-highlight>
+                            </td>
+                            <td class="txcenter">
+                                <ngb-highlight [result]="table.nempleado" [term]="service.searchTerm"></ngb-highlight>
+                            </td>
+                            <td class="txcenter">
+                                <ngb-highlight [result]="table.fcdpn_tipo" [term]="service.searchTerm"></ngb-highlight>
+                            </td>
+                            <td class="txcenter">
+                                <ngb-highlight [result]="table.transaccion" [term]="service.searchTerm"></ngb-highlight>
+                            </td>
+                            <td class="txcenter">
+                                <ngb-highlight [result]="table.fcdpn_valor | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                            </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <!-- End table -->
+                <div class="row justify-content-md-between align-items-md-center mt-2">
+                  <div class="col-sm-12 col-md-5">
+                    <div class="dataTables_info mb-2" id="tickets-table_info" role="status" aria-live="polite">Mostrando
+                      {{service.startIndex}} al
+                      {{service.endIndex}} de {{service.totalRecords}}
+                      entradas
+                    </div>
+                  </div>
+                  <!-- Pagination -->
+                  <div class="col-sm-12 col-md-5">
+                    <div class="text-md-right float-md-end pagination-rounded">
+                      <ngb-pagination [collectionSize]="total$ | async" [(page)]="service.page" [pageSize]="service.pageSize">
+                      </ngb-pagination>
+                    </div>
+                  </div>
+                  <!-- End Pagination -->
+                </div>
+              </div>
+            </div>
+          </div>
+    </div>
+</div>

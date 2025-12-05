@@ -1,0 +1,135 @@
+<div class="container-fluid">
+
+    <!-- start page title -->
+    <div class="bg-soft bg-info pdg">
+      <app-page-title title=" >> MANTENIMIENTO DE COMPAÑIA <<" [breadcrumbItems]="breadCrumbItems"></app-page-title>
+    </div>
+    <!-- end page title -->  
+    <div class="row">
+      <div class="card">
+          <div class="card-body mb-30">
+            <h4 class="card-title"><i class="mdi mdi-book-edit"></i> ::. Información general de la Empresa .:: <i class="mdi mdi-book-edit"></i></h4>
+            <hr/>
+            <form class="needs-validation" (ngSubmit)="SubmitCompany()" [formGroup]="companyFrGr">
+                <div class="row m-t-20">
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="validationCustom01">Razón Social</label>
+                            <input type="text" class="form-control" id="validationCustom01" formControlName="fcco_razon_social" readonly>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="validationCustom02">Propietario</label>
+                            <input type="text" class="form-control" id="validationCustom02" formControlName="fcco_propietario" [ngClass]="{'is-invalid': submit && form.fcco_propietario.errors}">
+                            <div *ngIf="submit && form.fcco_propietario.errors" class="invalid-feedback">
+                                <span *ngIf="form.fcco_propietario.errors.required">Escriba el nombre del propietario de la empresa!</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="validationCustom03">RTN</label>
+                            <input type="text" class="form-control" id="validationCustom03" formControlName="fcco_rtn">
+                            <div *ngIf="submit && form.fcco_rtn.errors" class="invalid-feedback">
+                                <span *ngIf="form.fcco_rtn.errors.required">Escriba el RTN de la empresa!</span>
+                            </div>
+                        </div> 
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="validationCustom04">Dirección</label>
+                            <input type="text" class="form-control" id="validationCustom04" formControlName="fcco_direccion" maxlength="255" readonly>
+                        </div> 
+                    </div>
+                </div>
+                <div class="row m-t-20">
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="validationCustom05">Teléfono Contacto #1</label>
+                            <input type="text" class="form-control" id="validationCustom05" formControlName="fcco_telefono_contacto1" mask="0000-0000" prefix="+504 " [ngClass]="{'is-invalid': submit && form.fcco_telefono_contacto1.errors}">
+                            <div *ngIf="submit && form.fcco_telefono_contacto1.errors" class="invalid-feedback">
+                                <span *ngIf="form.fcco_telefono_contacto1.errors.required">Escriba un teléfono de contacto de la empresa!</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="validationCustom06">Teléfono Contacto #2</label>
+                            <input type="text" class="form-control" id="validationCustom06" formControlName="fcco_telefono_contacto2" maxlength="14">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="validationCustom07">Correo</label>
+                            <input type="text" class="form-control" id="validationCustom07" formControlName="fcco_correo" [ngClass]="{'is-invalid': submit && form.fcco_correo.errors}">
+                            <div *ngIf="submit && form.fcco_correo.errors" class="invalid-feedback">
+                                <span *ngIf="form.fcco_correo.errors.required">Escriba un correo de la empresa!</span>
+                                <span *ngIf="form.fcco_correo.errors.pattern">Escriba un correo valido!</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="validationCustom08">Web</label>
+                            <input type="text" class="form-control" id="validationCustom08" formControlName="fcco_web">
+                        </div>
+                    </div>
+                </div>
+                <div class="row m-t-20">
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="validationCustom09">Facebook</label>
+                            <input type="text" class="form-control" id="validationCustom09" formControlName="fcco_facebook">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="validationCustom010">Instagram</label>
+                            <input type="text" class="form-control" id="validationCustom010" formControlName="fcco_instagram">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="validationCustom11">Tiktok</label>
+                            <input type="text" class="form-control" id="validationCustom11" formControlName="fcco_tiktok">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="validationCustom12">Base para acumular puntos</label>
+                            <input type="number" class="form-control" id="validationCustom12" formControlName="fcco_base_canje" min="0" [ngClass]="{'is-invalid': submit && form.fcco_base_canje.errors}">
+                            <div *ngIf="submit && form.fcco_base_canje.errors" class="invalid-feedback">
+                                <span *ngIf="form.fcco_base_canje.errors.required">Escriba valor, 0 sino aplica!</span>
+                                <span *ngIf="form.fcco_base_canje.errors.min">Escriba un valor mayor o igual a 0!</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="validationCustom13">Num. Puntos / Base de Canje</label>
+                            <input type="number" class="form-control" id="validationCustom13" formControlName="fcco_num_puntos" (change)="chPuntos()" min="0" [ngClass]="{'is-invalid': submit && form.fcco_num_puntos.errors}">
+                            <div *ngIf="submit && form.fcco_num_puntos.errors" class="invalid-feedback">
+                                <span *ngIf="form.fcco_num_puntos.errors.required">Escriba valor, 0 sino aplica!</span>
+                                <span *ngIf="form.fcco_num_puntos.errors.min">Escriba un valor mayor o igual a 0!</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div *ngIf="emptyPto" class="mrgtop">
+                            <small class="alert alert-danger">Debe establecer un valor de puntos, si hay base de canje!</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="button-items" style="margin-top: 25px">
+                            <button class="btn btn-primary btn-rounded" type="submit"><i class="fas fa-save"></i> Actualizar compañia </button>
+                        </div>
+                    </div> 
+                </div>
+            </form> 
+          </div>
+      </div>
+    </div>
+  </div>

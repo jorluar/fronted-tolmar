@@ -1,0 +1,974 @@
+<div class="container-fluid">
+
+    <!-- start page title --> 
+    <div class="bg-soft bg-info pdg">
+      <app-page-title title=" >> MANTENIMIENTO DE ORDENES DE COMPRA <<" [breadcrumbItems]="breadCrumbItems"></app-page-title>
+    </div>
+
+    <div class="row mrgtop">
+        <div class="col-md-2">
+          <ul ngbNav #verticalNav="ngbNav" [activeId]="1" class="nav-pills flex-column">
+            <li [ngbNavItem]="1">
+              <a ngbNavLink class="mb-2" (click)="navclic()">
+                <span class="d-block d-sm-none"></span>
+                <span class="d-none d-sm-block"><i class="mdi mdi-shopping-search"></i> Cotización a Orden</span>
+              </a>
+              <ng-template ngbNavContent>
+                <div class="card-body mb-30" *ngIf="dvCreaOc">
+                    <h4 class="card-title"><i class="mdi mdi-book-edit"></i> ::. Complete los siguientes datos para crear una orden a partir de una cotización de compra .::</h4>
+                    <hr/>
+                    <form class="needs-validation" [formGroup]="ordenCpraFrGr">
+                        <div class="row mrgtop">
+                            <div class="col-md-5">
+                                <div class="mb-3">
+                                    <label for="fcpr_id">Producto</label>
+                                    <ng-select 
+                                    [items]="selectPr"
+                                    bindLabel="nombre" 
+                                    bindValue="id" 
+                                    formControlName="fcpr_id"
+                                    [virtualScroll]="true"
+                                    (change)="chProd()"
+                                    [ngClass]="{'is-invalid': vproduct}"
+                                    ></ng-select>
+                                    <div *ngIf="vproduct" class="invalid-feedback">
+                                        <span>Seleccione un producto!</span>
+                                    </div>
+                                </div>
+                                <div *ngIf="prodex" class="alert alert-danger">
+                                    <span *ngIf="prodex">Producto ya fue agregado a la tabla!</span>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="mb-3">
+                                    <label for="cantidad">Cantidad</label>
+                                    <input type="number" class="form-control" formControlName="cantidad" [ngClass]="{'is-invalid': vcantv || vcantm}" id="cantidad" (change)="chCant()">
+                                    <div *ngIf="vcantv || vcantm" class="invalid-feedback">
+                                        <span *ngIf="vcantv">¡Escriba una cantidad!</span>
+                                        <span *ngIf="vcantm">¡La cantidad debe ser mayor a cero!</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="precio">Precio de Costo</label>
+                                    <input type="number" class="form-control" formControlName="precio" [ngClass]="{'is-invalid': vprecv || vprecm }" id="precio" (change)="chPrecio()">
+                                    <div *ngIf="vprecv || vprecm" class="invalid-feedback">
+                                        <span *ngIf="vprecv">¡Escriba un precio de costo no negativo!</span>
+                                        <span *ngIf="vprecm">¡El precio de costo debe ser mayor a cero!</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="mb-3">
+                                    <label for="fcpr_isv">Impuesto:</label>
+                                    <div class="col-md-10">
+                                        <select class="form-select" formControlName="fcpr_isv" (change)="chmargenf()">
+                                            <option value="no">Exento</option>
+                                            <option value="si">ISV</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="margenu">% Margen utilidad</label>
+                                    <input type="number" class="form-control" formControlName="margenu" [ngClass]="{'is-invalid': mgemptyf || mgrangof}" (blur)="chmargenf()" min="0" max="100">
+                                    <div *ngIf="mgemptyf || mgrangof" class="invalid-feedback">
+                                        <span *ngIf="mgemptyf">El margen de utilidad no puede quedar vacío!</span>
+                                        <span *ngIf="mgrangof">Escriba un margen de utilidad entre 0 y 100!</span>
+                                    </div>
+                                </div>
+                            </div> 
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="preciov">Precio de Venta</label>
+                                    <input type="number" class="form-control" formControlName="preciov" [ngClass]="{'is-invalid': vprecvt || vprecvc || vprecvtm }" id="preciov" (change)="chPreciov()">
+                                    <div *ngIf="vprecvt || vprecvc || vprecvtm" class="invalid-feedback">
+                                        <span *ngIf="vprecvt">¡Escriba un precio de venta no negativo!</span>
+                                        <span *ngIf="vprecvc">¡Escriba un precio de venta mayor a cero!</span>
+                                        <span *ngIf="vprecvtm">¡El precio de venta no puede ser menor que el precio de costo!</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="almacén">Almacén</label>
+                                    <ng-select 
+                                    [items]="selectAlm"
+                                    bindLabel="nombre" 
+                                    bindValue="id" 
+                                    formControlName="fcal_id"
+                                    [virtualScroll]="true"
+                                    (change)="chAlmcen()"
+                                    [ngClass]="{'is-invalid': valmacen}"
+                                    ></ng-select>
+                                    <div *ngIf="valmacen" class="invalid-feedback">
+                                        <span>Seleccione un almacén!</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="rebaja">Rebaja</label>
+                                    <input type="number" class="form-control" formControlName="rebaja" id="rebaja" (change)="chreb()" [ngClass]="{'is-invalid': vrebaj}" min="0">
+                                    <div *ngIf="vrebaj" class="invalid-feedback">
+                                        <span *ngIf="vrebaj">Escriba una rebaja igual o mayor a cero!</span>
+                                        <span *ngIf="vrebajm">La rebaja no puede ser mayor al precio de costo!</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-10"></div>
+                            <div class="col-md-2 button-items">
+                                <button class="btn btn-success btn-rounded btnadp" (click)="addProduct('A')" type="button"><i class="mdi mdi-content-save-move"></i> Agregar Producto</button>
+                            </div>
+                        </div>
+                    </form>
+                    <div class="row mrgtop2">
+                        <hr>
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h3 class="card-title"><i class="mdi mdi-shopping-search"></i> ::. Detalle de Productos de la cotización de Compra .::<i class="mdi mdi-shopping-search"></i></h3>
+                                    <hr/>
+                                    <div class="row mb-md-2">
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="dataTables_length" id="tickets-table_lengthdt">
+                                            <label
+                                                class="d-inline-flex align-items-center">Mostrando
+                                                <select name="tickets-table_lengthdt" aria-controls="tickets-table"
+                                                [(ngModel)]="servicedt.pageSize" class="form-control form-control-sm mx-2">
+                                                <option [ngValue]="10">10</option>
+                                                <option [ngValue]="25">25</option>
+                                                <option [ngValue]="50">50</option>
+                                                <option [ngValue]="100">100</option>
+                                                </select> Entradas</label></div>
+                                        </div>
+                                        <!-- Search -->
+                                        <div class="col-sm-12 col-md-6">
+                                            <div id="tickets-table_filter" class="dataTables_filter text-md-end"><label
+                                                class="d-inline-flex align-items-center">Buscar:
+                                                <input type="text" name="searchTermdt" class="form-control form-control-sm ms-2"
+                                                aria-controls="tickets-table" [(ngModel)]="servicedt.searchTerm"></label></div>
+                                        </div>
+                                        <!-- End search -->
+                                    </div>
+                                    <div class="row mrgtop">
+                                        <hr>
+                                        <div class="col-lg-12">
+                                            <!-- Table -->
+                                            <div class="table-responsive">
+                                                <table id="basic-datatable" class="table table-bordered dt-responsive nowrap datatables no-footer dtr-inline">
+                                                    <thead>
+                                                    <tr class="btn-dark">
+                                                        <th class="txcenter" sortable="codigo" (sort)="onSortdt($event)">Codigo</th>
+                                                        <th class="txcenter" sortable="nombre" (sort)="onSortdt($event)">Producto</th>
+                                                        <th class="txcenter" sortable="fcdoc_precio" (sort)="onSortdt($event)">Pre. Venta</th>
+                                                        <th class="txcenter" sortable="fcdoc_cantidad" (sort)="onSortdt($event)">Cantidad</th>
+                                                        <th class="txcenter" sortable="fcdoc_precio" (sort)="onSortdt($event)">Pre. Costo</th>
+                                                        <th class="txcenter" sortable="fcdoc_rebaja" (sort)="onSortdt($event)">Rebaja</th>
+                                                        <th class="txcenter" sortable="isv" (sort)="onSortdt($event)">ISV</th>
+                                                        <th class="txcenter" sortable="fcdoc_importe" (sort)="onSortdt($event)">Importe</th>
+                                                        <th class="txcenter" sortable="almacen" (sort)="onSortdt($event)">Almacén</th>
+                                                        <th class="txcenter" sortable="accion" (sort)="onSortdt($event)">Acción</th>
+                                                    </tr>
+                                                    </thead>
+                                                    <tbody *ngFor="let table of tablesdcc$ | async;let i=index">
+                                                        <tr>
+                                                            <td class="txcenter">
+                                                                <ngb-highlight [result]="table.codigo" [term]="servicedt.searchTerm"></ngb-highlight>
+                                                            </td>
+                                                            <td class="txcenter">
+                                                                <ngb-highlight [result]="table.nombre" [term]="servicedt.searchTerm"></ngb-highlight>
+                                                            </td>
+                                                            <td class="txcenter">
+                                                                <ngb-highlight [result]="table.preciov | currency: 'L. '" [term]="servicedt.searchTerm"></ngb-highlight>
+                                                            </td>
+                                                            <td class="txcenter">
+                                                                <ngb-highlight [result]="table.cantidad | currency: 'L. '" [term]="servicedt.searchTerm"></ngb-highlight>
+                                                            </td>
+                                                            <td class="txcenter">
+                                                                <ngb-highlight [result]="table.precio | currency: 'L. '" [term]="servicedt.searchTerm"></ngb-highlight>
+                                                            </td>
+                                                            <td class="txcenter">
+                                                                <ngb-highlight [result]="table.rebaja | currency: 'L. '" [term]="servicedt.searchTerm"></ngb-highlight>
+                                                            </td>
+                                                            <td class="txcenter">
+                                                                <ngb-highlight [result]="table.isv" [term]="servicedt.searchTerm"></ngb-highlight>
+                                                            </td>
+                                                            <td class="txcenter">
+                                                                <ngb-highlight [result]="table.importe | currency: 'L. '" [term]="servicedt.searchTerm"></ngb-highlight>
+                                                            </td>
+                                                            <td class="txcenter">
+                                                                <ngb-highlight [result]="table.almacen" [term]="servicedt.searchTerm"></ngb-highlight>
+                                                            </td>
+                                                            <td class="txcenter">
+                                                                <button type="button" class="btn btn-info mrh" (click)="edProdDetOc(i, table); editDetOcModal(detOcDataModal)"><i class="mdi mdi-edit align-items-center"></i> Editar</button>
+                                                                <button type="button" class="btn btn-danger" (click)="delProducto(i, table)"><i class="mdi mdi-delete align-items-center"></i> Quitar</button>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <!-- End table -->
+                                        </div>
+                                    </div>
+                                    <div class="row justify-content-md-between align-items-md-center mt-2">
+                                        <div class="col-sm-12 col-md-5">
+                                            <div class="dataTables_info mb-2" id="tickets-table_infodt" role="status" aria-live="polite">Mostrando
+                                            {{servicedt.startIndex}} al
+                                            {{servicedt.endIndex}} de {{servicedt.totalRecords}}
+                                            entradas
+                                            </div>
+                                        </div>
+                                        <!-- Pagination -->
+                                        <div class="col-sm-12 col-md-5">
+                                            <div class="text-md-right float-md-end pagination-rounded">
+                                            <ngb-pagination [collectionSize]="totaldcc$ | async" [(page)]="servicedt.page" [pageSize]="servicedt.pageSize">
+                                            </ngb-pagination>
+                                            </div>
+                                        </div>
+                                        <!-- End Pagination -->
+                                    </div>
+                                    <div *ngIf="emptytb" class="mrgtop2 mb-3">
+                                        <small class="alert alert-warning txcenter">Debe agregar al menos un producto a la tabla!</small>
+                                    </div>
+                                    <form class="needs-validation" (ngSubmit)="SubmitOrdeCpra()" [formGroup]="ordenCpraFrGr">
+                                        <div class="row mrgtop2">
+                                            <hr>
+                                            <div class="col-md-3"></div>
+                                            <div class="col-md-3">
+                                                <div class="mb-3 row">
+                                                    <label for="fcoc_subtotal" class="col-md-5 col-form-label flrh">Subtotal:   L.</label>
+                                                    <div class="col-md-7">
+                                                        <input class="form-control flrh" type="text" formControlName="fcoc_subtotal" id="fcoc_subtotal" readonly>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="mb-3 row">
+                                                    <label for="fcoc_isv" class="col-md-4 col-form-label flrh">ISV:   L.</label>
+                                                    <div class="col-md-8">
+                                                        <input class="form-control flrh" type="text" formControlName="fcoc_isv" id="fcoc_isv" readonly>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="mb-3 row">
+                                                    <label for="fcoc_total" class="col-md-4 col-form-label flrh">Total:   L.</label>
+                                                    <div class="col-md-8">
+                                                        <input class="form-control flrh" type="text" formControlName="fcoc_total" id="fcoc_total" readonly>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row mrbt2 mrgtop2" *ngIf="dvbutton"> 
+                                            <hr>
+                                            <div class="col-md-7"></div>
+                                            <div class="col-md-5 prgh">
+                                                <div class="button-items prgh">
+                                                    <button class="btn btn-primary btn-rounded" type="submit"><i class="fas fa-save"></i> Registrar Orden</button>
+                                                    <button class="btn btn-secondary btn-rounded m-l-5" type="button" (click)="ngOnInit()"><i class="mdi mdi-backup-restore"></i> Limpiar formulario</button>
+                                                </div>
+                                            </div>
+                                        </div> 
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div> 
+                </div>
+                <div class="row mrgtop2">
+                    <div class="col-12">
+                      <div class="card">
+                        <div class="card-body">
+                          <h3 class="card-title"><i class="mdi mdi-shopping-search"></i> ::. Lista de cotizaciones de compra registradas .::<i class="mdi mdi-shopping-search"></i></h3>
+                          <hr/>
+                          <div class="row mb-md-2">
+                            <div class="col-sm-12 col-md-6">
+                              <div class="dataTables_length" id="tickets-table_length">
+                                <label
+                                  class="d-inline-flex align-items-center">Mostrando
+                                  <select name="tickets-table_length" aria-controls="tickets-table" name="pageSize"
+                                    [(ngModel)]="service.pageSize" class="form-control form-control-sm mx-2">
+                                    <option [ngValue]="10">10</option>
+                                    <option [ngValue]="25">25</option>
+                                    <option [ngValue]="50">50</option>
+                                    <option [ngValue]="100">100</option>
+                                  </select> Entradas</label></div>
+                            </div>
+                            <!-- Search -->
+                            <div class="col-sm-12 col-md-6">
+                              <div id="tickets-table_filter" class="dataTables_filter text-md-end"><label
+                                  class="d-inline-flex align-items-center">Buscar:
+                                  <input type="text" name="searchTerm" class="form-control form-control-sm ms-2"
+                                    aria-controls="tickets-table" [(ngModel)]="service.searchTerm"></label></div>
+                            </div>
+                            <!-- End search -->
+                          </div>
+                          <!-- Table -->
+                          <div class="table-responsive">
+                            <table id="basic-datatable" class="table table-bordered dt-responsive nowrap datatables no-footer dtr-inline">
+                              <thead>
+                                <tr class="btn-dark fnwth">
+                                    <th class="txcenter" sortable="fccc_fecha" (sort)="onSort($event)">Fecha</th>
+                                    <th class="txcenter" sortable="proveedor" (sort)="onSort($event)">Proveedor</th>
+                                    <th class="txcenter" sortable="fccc_subtotal" (sort)="onSort($event)">Subtotal</th>
+                                    <th class="txcenter" sortable="fccc_isv" (sort)="onSort($event)">ISV</th>
+                                    <th class="txcenter" sortable="fccc_total" (sort)="onSort($event)">Total</th>
+                                    <th class="txcenter" sortable="fccc_estado" (sort)="onSort($event)">Estado</th>
+                                    <th class="txcenter" sortable="accion" (sort)="onSort($event)">Acción</th>
+                                </tr>
+                              </thead>
+                              <tbody *ngFor="let table of tables$ | async;let i=index">
+                                <tr class="fnwtr">
+                                    <td class="txcenter">
+                                        <ngb-highlight [result]="table.fccc_fecha | date: 'dd/MM/YYYY'" [term]="service.searchTerm"></ngb-highlight>
+                                    </td>
+                                    <td class="txcenter">
+                                        <ngb-highlight [result]="table.proveedor" [term]="service.searchTerm"></ngb-highlight>
+                                    </td>
+                                    <td class="txcenter">
+                                        <ngb-highlight [result]="table.fccc_subtotal | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                                    </td>
+                                    <td class="txcenter">
+                                        <ngb-highlight [result]="table.fccc_isv | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                                    </td>
+                                    <td class="txcenter">
+                                      <ngb-highlight [result]="table.fccc_total | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                                    </td>
+                                    <td class="txcenter">
+                                        <ngb-alert [dismissible]="false" type="primary" *ngIf="table.fccc_estado=='Registrada'">
+                                            <ngb-highlight [result]="table.fccc_estado"></ngb-highlight>
+                                        </ngb-alert>
+                                        <ngb-alert [dismissible]="false" type="success" *ngIf="table.fccc_estado=='Autorizada'">
+                                            <ngb-highlight [result]="table.fccc_estado"></ngb-highlight>
+                                        </ngb-alert>
+                                    </td>
+                                    <td class="txcenter">
+                                        <button type="button" class="btn btn-info mrh" (click)="creaOrdenCpra(table)"><i class="mdi mdi-briefcase-edit"></i> Crear Orden</button>
+                                        <button type="button" class="btn btn-warning" (click)="detCotizaCpra(table); largeModal(largeDataModal)"><i class="mdi mdi-ballot"></i> Detalle</button>
+                                      </td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+                          <!-- End table -->
+                          <div class="row justify-content-md-between align-items-md-center mt-2">
+                            <div class="col-sm-12 col-md-5">
+                              <div class="dataTables_info mb-2" id="tickets-table_info" role="status" aria-live="polite">Mostrando
+                                {{service.startIndex}} al
+                                {{service.endIndex}} de {{service.totalRecords}}
+                                entradas
+                              </div>
+                            </div>
+                            <!-- Pagination -->
+                            <div class="col-sm-12 col-md-5">
+                              <div class="text-md-right float-md-end pagination-rounded">
+                                <ngb-pagination [collectionSize]="total$ | async" [(page)]="service.page" [pageSize]="service.pageSize">
+                                </ngb-pagination>
+                              </div>
+                            </div>
+                            <!-- End Pagination -->
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                </div>
+              </ng-template>
+            </li>
+            <li [ngbNavItem]="2">
+                <a ngbNavLink class="mb-2" (click)="navclic()">
+                    <span class="d-block d-sm-none"></span>
+                    <span class="d-none d-sm-block"><i class="mdi mdi-briefcase-search"></i> Consulta y actualización de ordenes</span>
+                </a>
+                <ng-template ngbNavContent>
+                    <div class="card-body mb-30" *ngIf="dvEdOc">
+                        <h4 class="card-title"><i class="mdi mdi-book-edit"></i> ::. Complete los siguientes datos para actualizar una orden de compra .::</h4>
+                        <hr/>
+                        <form class="needs-validation" [formGroup]="ordenCpraFrGr">
+                            <div class="row mrgtop">
+                                <div class="col-md-2">
+                                    <div class="mb-3">
+                                        <label for="fcoc_estado">Estado</label>
+                                        <div class="col-md-10">
+                                            <select class="form-select" formControlName="fcoc_estado" id="fcoc_estado">
+                                              <option value="Registrada">Registrada</option>
+                                              <option value="Cancelada">Cancelada</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="mb-3">
+                                        <label for="fcpr_id">Producto</label>
+                                        <ng-select 
+                                        [items]="selectPr"
+                                        bindLabel="nombre" 
+                                        bindValue="id" 
+                                        formControlName="fcpr_id"
+                                        [virtualScroll]="true"
+                                        (change)="chProd()"
+                                        [ngClass]="{'is-invalid': vproduct}"
+                                        ></ng-select>
+                                        <div *ngIf="vproduct" class="invalid-feedback">
+                                            <span>Seleccione un producto!</span>
+                                        </div>
+                                    </div>
+                                    <div *ngIf="prodex" class="alert alert-danger">
+                                        <span *ngIf="prodex">Producto ya fue agregado a la tabla!</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="mb-3">
+                                        <label for="cantidad">Cantidad</label>
+                                        <input type="number" class="form-control" formControlName="cantidad" [ngClass]="{'is-invalid': vcantv || vcantm}" id="cantidad" (change)="chCant()">
+                                        <div *ngIf="vcantv || vcantm" class="invalid-feedback">
+                                            <span *ngIf="vcantv">¡Escriba una cantidad!</span>
+                                            <span *ngIf="vcantm">¡La cantidad debe ser mayor a cero!</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="precio">Precio de costo</label>
+                                        <input type="number" class="form-control" formControlName="precio" [ngClass]="{'is-invalid': vprecv || vprecm}" id="precio" (change)="chPrecio()">
+                                        <div *ngIf="vprecv || vprecm" class="invalid-feedback">
+                                            <span *ngIf="vprecv">¡Escriba un precio de costo no negativo!</span>
+                                            <span *ngIf="vprecm">¡Escriba un precio de costo mayor a cero!</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="fcpr_isv">Impuesto:</label>
+                                        <div class="col-md-10">
+                                            <select class="form-select" formControlName="fcpr_isv" (change)="chmargenf()">
+                                                <option value="no">Exento</option>
+                                                <option value="si">ISV</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="margenu">% Margen utilidad</label>
+                                        <input type="number" class="form-control" formControlName="margenu" [ngClass]="{'is-invalid': mgemptyf || mgrangof}" (blur)="chmargenf()" min="0" max="100">
+                                        <div *ngIf="mgemptyf || mgrangof" class="invalid-feedback">
+                                            <span *ngIf="mgemptyf">El margen de utilidad no puede quedar vacío!</span>
+                                            <span *ngIf="mgrangof">Escriba un margen de utilidad entre 0 y 100!</span>
+                                        </div>
+                                    </div>
+                                </div> 
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="preciov">Precio de Venta</label>
+                                        <input type="number" class="form-control" formControlName="preciov" [ngClass]="{'is-invalid': vprecvt || vprecvtm || vprecvc}" id="preciov" (change)="chPreciov()">
+                                        <div *ngIf="vprecvt || vprecvtm || vprecvc" class="invalid-feedback">
+                                            <span *ngIf="vprecvt">¡Escriba un precio de venta no negativo!</span>
+                                            <span *ngIf="vprecvc">¡Escriba un precio de venta mayor a cero!</span>
+                                            <span *ngIf="vprecvtm">¡El precio de venta no puede ser menor que el precio de costo!</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="almacén">Almacén</label>
+                                        <ng-select 
+                                        [items]="selectAlm"
+                                        bindLabel="nombre" 
+                                        bindValue="id" 
+                                        formControlName="fcal_id"
+                                        [virtualScroll]="true"
+                                        (change)="chAlmcen()"
+                                        [ngClass]="{'is-invalid': valmacen}"
+                                        ></ng-select>
+                                        <div *ngIf="valmacen" class="invalid-feedback">
+                                            <span>Seleccione un almacén!</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-9"></div>
+                                <div class="col-md-3 button-items prgh">
+                                    <button class="btn btn-success btn-rounded btnadp" (click)="addProduct('E')" type="button"><i class="mdi mdi-content-save-move"></i> Agregar Producto</button>
+                                </div>
+                            </div>
+                        </form>
+                        <div class="row mrgtop">
+                            <hr>
+                            <div class="col-lg-12">
+                                <h3 class="card-title txcenter"><i class="bx bxs-shopping-bag"></i> ::. Detalle de Productos de Orden .:: <i class="bx bxs-shopping-bag"></i></h3>
+                                <hr/>
+                                <div class="table-responsive">
+                                    <table id="basic-datatable" class="table table-bordered dt-responsive no-footer dtr-inline">
+                                        <thead>
+                                            <tr class="btn-secondary fnwth">
+                                                <th class="txcenter">Codigo</th>
+                                                <th class="txcenter">Producto</th>      
+                                                <th class="txcenter">Cantidad</th>
+                                                <th class="txcenter">Precio</th>
+                                                <th class="txcenter">ISV</th>
+                                                <th class="txcenter">Importe</th>
+                                                <th class="txcenter">Almacén</th>
+                                                <th class="btnaccion">Acción</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody *ngFor="let prod of arrProducts; let i=index">
+                                            <tr class="fnwtr">
+                                                <td class="txcenter">
+                                                    <ngb-highlight [result]="prod.codigo" [term]="service.searchTerm"></ngb-highlight>
+                                                </td>
+                                                <td class="txcenter">
+                                                    <ngb-highlight [result]="prod.nombre" [term]="service.searchTerm"></ngb-highlight>
+                                                </td>
+                                                <td class="txcenter">
+                                                    <ngb-highlight [result]="prod.cantidad" [term]="service.searchTerm"></ngb-highlight>
+                                                </td>
+                                                <td class="txcenter">
+                                                    <ngb-highlight [result]="prod.precio | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                                                </td>
+                                                <td class="txcenter">
+                                                    <ngb-highlight [result]="prod.isv" [term]="service.searchTerm"></ngb-highlight>
+                                                </td>
+                                                <td class="txcenter">
+                                                    <ngb-highlight [result]="prod.importe | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                                                </td>
+                                                <td class="txcenter">
+                                                    <ngb-highlight [result]="prod.almacen" [term]="servicedt.searchTerm"></ngb-highlight>
+                                                </td>
+                                                <td class="txcenter">
+                                                    <button type="button" class="btn btn-danger" (click)="delProductoc(i, prod)"><i class="mdi mdi-delete align-items-center"></i> Quitar</button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div *ngIf="emptytbm" class="mrgtop2 mb-3">
+                                    <small class="alert alert-warning txcenter">Debe agregar al menos un producto a la tabla!</small>
+                                </div>
+                            </div> 
+                        </div>
+                        <form class="needs-validation" (ngSubmit)="SubmitOrdeCpra()" [formGroup]="ordenCpraFrGr">
+                            <div class="row">
+                                <hr>
+                                <div class="col-md-3"></div>
+                                <div class="col-md-3">
+                                    <div class="mb-3 row">
+                                        <label for="fcoc_subtotal" class="col-md-5 col-form-label flrh">Subtotal:   L.</label>
+                                        <div class="col-md-7">
+                                            <input class="form-control flrh" type="text" formControlName="fcoc_subtotal" id="fcoc_subtotal" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3 row">
+                                        <label for="fcoc_isv" class="col-md-4 col-form-label flrh">ISV:   L.</label>
+                                        <div class="col-md-8">
+                                            <input class="form-control flrh" type="text" formControlName="fcoc_isv" id="fcoc_isv" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3 row">
+                                        <label for="fcoc_total" class="col-md-4 col-form-label flrh">Total:   L.</label>
+                                        <div class="col-md-8">
+                                            <input class="form-control flrh" type="text" formControlName="fcoc_total" id="fcoc_total" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mrgtop">
+                                <div class="col-md-7"></div>
+                                <div class="col-md-5" *ngIf="dvbutton">
+                                    <div class="button-items prgh">
+                                        <button class="btn btn-primary btn-rounded" type="submit"><i class="fas fa-save"></i> Actualizar Orden</button>
+                                        <button class="btn btn-secondary btn-rounded m-l-5" type="button" (click)="ngOnInit()"><i class="mdi mdi-backup-restore"></i> Limpiar formulario</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form> 
+                    </div>
+                    <div class="row mrgtop2">
+                        <div class="col-12">
+                          <div class="card">
+                            <div class="card-body">
+                              <h3 class="card-title"><i class="mdi mdi-briefcase-search"></i> ::. Lista de ordenes de compra registradas .::<i class="mdi mdi-briefcase-search"></i></h3>
+                              <hr/>
+                              <div class="row mb-md-2">
+                                <div class="col-sm-12 col-md-6">
+                                  <div class="dataTables_length" id="tickets-table_length">
+                                    <label
+                                      class="d-inline-flex align-items-center">Mostrando
+                                      <select name="tickets-table_length" aria-controls="tickets-table" name="pageSize"
+                                        [(ngModel)]="service.pageSize" class="form-control form-control-sm mx-2">
+                                        <option [ngValue]="10">10</option>
+                                        <option [ngValue]="25">25</option>
+                                        <option [ngValue]="50">50</option>
+                                        <option [ngValue]="100">100</option>
+                                      </select> Entradas</label></div>
+                                </div>
+                                <!-- Search -->
+                                <div class="col-sm-12 col-md-6">
+                                  <div id="tickets-table_filter" class="dataTables_filter text-md-end"><label
+                                      class="d-inline-flex align-items-center">Buscar:
+                                      <input type="text" name="searchTerm" class="form-control form-control-sm ms-2"
+                                        aria-controls="tickets-table" [(ngModel)]="service.searchTerm"></label></div>
+                                </div>
+                                <!-- End search -->
+                              </div>
+                              <!-- Table -->
+                              <div class="table-responsive">
+                                <table id="basic-datatable" class="table table-bordered dt-responsive nowrap datatables no-footer dtr-inline">
+                                  <thead>
+                                    <tr class="btn-dark fnwth">
+                                        <th class="txcenter" sortable="fcoc_id" (sort)="onSort($event)">Id</th>
+                                        <th class="txcenter" sortable="fcoc_fecha" (sort)="onSort($event)">Fecha</th>
+                                        <th class="txcenter" sortable="proveedor" (sort)="onSort($event)">Proveedor</th>
+                                        <th class="txcenter" sortable="fcoc_subtotal" (sort)="onSort($event)">Subtotal</th>
+                                        <th class="txcenter" sortable="fcoc_isv" (sort)="onSort($event)">ISV</th>
+                                        <th class="txcenter" sortable="fcoc_total" (sort)="onSort($event)">Total</th>
+                                        <th class="txcenter" sortable="fcoc_estado" (sort)="onSort($event)">Estado</th>
+                                        <th class="txcenter" sortable="accion" (sort)="onSort($event)">Acción</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody *ngFor="let tableoc of tablesoc$ | async;let i=index">
+                                    <tr class="fnwtr">
+                                        <td class="txcenter">
+                                            <ngb-highlight [result]="tableoc.fcoc_id" [term]="service.searchTerm"></ngb-highlight>
+                                        </td>
+                                        <td class="txcenter">
+                                            <ngb-highlight [result]="tableoc.fcoc_fecha | date: 'dd/MM/YYYY'" [term]="service.searchTerm"></ngb-highlight>
+                                        </td>
+                                        <td class="txcenter">
+                                            <ngb-highlight [result]="tableoc.proveedor" [term]="service.searchTerm"></ngb-highlight>
+                                        </td>
+                                        <td class="txcenter">
+                                            <ngb-highlight [result]="tableoc.fcoc_subtotal | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                                        </td>
+                                        <td class="txcenter">
+                                            <ngb-highlight [result]="tableoc.fcoc_isv | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                                        </td>
+                                        <td class="txcenter">
+                                          <ngb-highlight [result]="tableoc.fcoc_total | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                                        </td>
+                                        <td class="txcenter">
+                                            <ngb-alert [dismissible]="false" type="primary" *ngIf="tableoc.fcoc_estado=='Registrada'">
+                                                <ngb-highlight [result]="tableoc.fcoc_estado"></ngb-highlight>
+                                            </ngb-alert>
+                                            <ngb-alert [dismissible]="false" type="success" *ngIf="tableoc.fcoc_estado=='Autorizada'">
+                                                <ngb-highlight [result]="tableoc.fcoc_estado"></ngb-highlight>
+                                            </ngb-alert>
+                                        </td>
+                                        <td class="txcenter">
+                                            <button type="button" class="btn btn-info mrh" (click)="editOcCpra(tableoc)"><i class="mdi mdi-briefcase-edit"></i> Edit</button>
+                                            <button type="button" class="btn btn-secondary mrh" (click)="detOcCpra(tableoc); largeModaloc(largeDataModaloc)"><i class="mdi mdi-ballot"></i> Ver</button>
+                                            <button type="button" class="btn btn-danger mrh" (click)="genPdf(tableoc)"><i class="mdi mdi-file-pdf"></i> PDF</button>
+                                            <button type="button" class="btn btn-warning" (click)="closeOc(tableoc.fcoc_id)"><i class="mdi mdi-delete"></i> Cerrar</button>
+                                          </td>
+                                    </tr>
+                                  </tbody>
+                                </table>
+                              </div>
+                              <!-- End table -->
+                              <div class="row justify-content-md-between align-items-md-center mt-2">
+                                <div class="col-sm-12 col-md-5">
+                                  <div class="dataTables_info mb-2" id="tickets-table_info" role="status" aria-live="polite">Mostrando
+                                    {{service.startIndex}} al
+                                    {{service.endIndex}} de {{service.totalRecords}}
+                                    entradas
+                                  </div>
+                                </div>
+                                <!-- Pagination -->
+                                <div class="col-sm-12 col-md-5">
+                                  <div class="text-md-right float-md-end pagination-rounded">
+                                    <ngb-pagination [collectionSize]="total$ | async" [(page)]="service.page" [pageSize]="service.pageSize">
+                                    </ngb-pagination>
+                                  </div>
+                                </div>
+                                <!-- End Pagination -->
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                    </div>
+                </ng-template>
+            </li>
+          </ul>
+        </div>
+        <div class="col-md-10">
+          <div [ngbNavOutlet]="verticalNav"></div>
+        </div>
+      </div>
+</div>
+
+<!-- Modal de detalle de cotización-->
+<ng-template #largeDataModal let-modal>
+    <div class="modal-header bg-info">
+      <h5 class="modal-title mt-0 fnwth"><i class="bx bxs-shopping-bag"></i> ::. Detalle de Cotización de Compra - {{vcotiza}}.:: <i class="bx bxs-shopping-bag"></i></h5>
+      <button type="button" class="btn-close" (click)="modal.dismiss('Cross click')" aria-hidden="true"></button>
+    </div>
+    <div class="modal-body">
+        <div class="table-responsive">
+            <table id="basic-datatable" class="table table-bordered dt-responsive no-footer dtr-inline">
+                <thead>
+                    <tr class="btn-secondary fnwth">
+                        <th class="txcenter">Id</th>
+                        <th class="txcenter">Codigo</th>
+                        <th class="txcenter">Producto</th>      
+                        <th class="txcenter">Cantidad</th>
+                        <th class="txcenter">Prec. Costo</th>
+                        <th class="txcenter">ISV</th>
+                        <th class="txcenter">Importe</th>
+                    </tr>
+                </thead>
+                <tbody *ngFor="let prod of arrCtProds; let i=index">
+                    <tr class="fnwtr">
+                        <td class="txcenter">
+                            <ngb-highlight [result]="i+1" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="prod.codigo" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="prod.nombre" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="prod.cantidad" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="prod.fcdcc_precio | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="prod.isv" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="prod.fcdcc_importe | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <form class="needs-validation" [formGroup]="DetcotizaCpraFrGr">
+            <div class="row">
+                <div class="col-md-7"></div>
+                <div class="col-md-5 mrgtop">
+                    <div class="mb-3 row">
+                        <label for="tbsubtotal" class="col-md-6 col-form-label flrh">Subtotal: </label>
+                        <div class="col-md-6">
+                            <input class="form-control flrh fnwth" type="text" formControlName="tbsubtotal" id="tbsubtotal" readonly>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label for="tbisv" class="col-md-6 col-form-label flrh">ISV: </label>
+                        <div class="col-md-6">
+                            <input class="form-control flrh fnwth" type="text" formControlName="tbisv" id="tbisv" readonly>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label for="tbtotal" class="col-md-6 col-form-label flrh">Total: </label>
+                        <div class="col-md-6">
+                            <input class="form-control flrh fnwth" type="text" formControlName="tbtotal" id="tbtotal" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</ng-template>
+
+    <!-- Modal de detalle de orden-->
+<ng-template #largeDataModaloc let-modal>
+    <div class="modal-header btn-info">
+      <h5 class="modal-title mt-0 fnwth"><i class="mdi mdi-briefcase-search"></i> ::. Detalle de Orden de Compra - {{vorden}} <i class="mdi mdi-briefcase-search"></i> .::</h5>
+      <button type="button" class="btn-close" (click)="modal.dismiss('Cross click')" aria-hidden="true"></button>
+    </div>
+    <div class="modal-body">
+        <div class="table-responsive">
+            <table id="basic-datatable" class="table table-bordered dt-responsive no-footer dtr-inline">
+                <thead>
+                    <tr class="btn-secondary fnwth">
+                        <th class="txcenter">Id</th>
+                        <th class="txcenter">Codigo</th>
+                        <th class="txcenter">Producto</th>      
+                        <th class="txcenter">Cantidad</th>
+                        <th class="txcenter">Prec. Venta</th>
+                        <th class="txcenter">Prec. Costo</th>
+                        <th class="txcenter">ISV</th>
+                        <th class="txcenter">Importe</th>
+                        <th class="txcenter">Almacén</th>
+                    </tr>
+                </thead>
+                <tbody *ngFor="let prodoc of arrOcpras; let i=index">
+                    <tr class="fnwtr">
+                        <td class="txcenter">
+                            <ngb-highlight [result]="i+1" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="prodoc.codigo" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="prodoc.nombre" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="prodoc.cantidad" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="prodoc.preciov | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="prodoc.precio | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="prodoc.isv" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="prodoc.importe | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="prodoc.almacen" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <form class="needs-validation" [formGroup]="DetordenCpraFrGr">
+            <div class="row">
+                <div class="col-md-8"></div>
+                <div class="col-md-4 mrgtop">
+                    <div class="mb-3 row">
+                        <label for="tbsubtotal" class="col-md-6 col-form-label flrh">Subtotal:</label>
+                        <div class="col-md-6">
+                            <input class="form-control flrh fnwth" type="text" formControlName="tbsubtotal" id="tbsubtotal" readonly>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label for="tbisv" class="col-md-6 col-form-label flrh">ISV:</label>
+                        <div class="col-md-6">
+                            <input class="form-control flrh fnwth" type="text" formControlName="tbisv" id="tbisv" readonly>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label for="tbtotal" class="col-md-6 col-form-label flrh">Total:</label>
+                        <div class="col-md-6">
+                            <input class="form-control flrh fnwth" type="text" formControlName="tbtotal" id="tbtotal" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</ng-template>
+
+<!--Modal para modificar cantidad y precio de un detalle de cotización de compra -->
+<ng-template #detOcDataModal let-modal>
+    <div class="modal-header btn-info">
+      <h5 class="modal-title mt-0 fnwth">::. Modificar detalle de Cotización de Compra - {{prodname}}.:: </h5>
+      <button type="button" class="btn-close" (click)="modal.dismiss('Cross click')" aria-hidden="true"></button>
+    </div>
+    <div class="modal-body">
+        <form class="needs-validation" [formGroup]="detOctbFrGr">
+            <div class="row mrgtop"> 
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label for="almacén">Almacén</label>
+                        <ng-select 
+                        [items]="selectAlmd"
+                        bindLabel="nombre" 
+                        bindValue="id" 
+                        formControlName="fcal_id"
+                        [virtualScroll]="true"
+                        (change)="chAlmacen()"
+                        [ngClass]="{'is-invalid': valmacenm}"
+                        ></ng-select>
+                        <div *ngIf="valmacenm" class="invalid-feedback">
+                            <span>Seleccione un almacén!</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label for="dcantidad">Cantidad</label>
+                        <input type="number" class="form-control" formControlName="dcantidad" [ngClass]="{'is-invalid': vcantv || vcantm}" id="dcantidad" (change)="chCantm()">
+                        <div *ngIf="vcantv || vcantm" class="invalid-feedback">
+                            <span *ngIf="vcantv">¡Escriba una cantidad!</span>
+                            <span *ngIf="vcantm">¡La cantidad debe ser mayor a cero!</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label for="calculo">Impuesto:</label>
+                        <div class="col-md-10">
+                            <select class="form-select" formControlName="impuesto" (change)="chmargen()">
+                                <option value="no">Exento</option>
+                                <option value="si">ISV</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label for="dprecio">Precio Costo</label>
+                        <input type="number" class="form-control" formControlName="dprecio" [ngClass]="{'is-invalid': vprecv || vprecm}" id="dprecio" (change)="chPreciom()">
+                        <div *ngIf="vprecv || vprecm" class="invalid-feedback">
+                            <span *ngIf="vprecv">¡Escriba un precio mayor a cero!</span>
+                            <span *ngIf="vprecm">¡Escriba un precio no negativo!</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label for="drebaja">Rebaja</label>
+                        <input type="number" class="form-control" formControlName="drebaja" id="drebaja" (change)="chrebmd()" [ngClass]="{'is-invalid': vrebajm}" min="0">
+                        <div *ngIf="vrebajm" class="invalid-feedback">
+                            <span *ngIf="vrebajm">Escriba una rebaja igual o mayor a cero!</span>
+                            <span *ngIf="vrebajmp">La rebaja no puede ser mayor al precio de costo!</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label for="margen">% Margen utilidad</label>
+                        <input type="number" class="form-control" formControlName="margen" [ngClass]="{'is-invalid': mgempty || mgrango}" (blur)="chmargen()" min="0" max="100">
+                        <div *ngIf="mgempty || mgrango" class="invalid-feedback">
+                            <span *ngIf="mgempty">El margen de utilidad no puede quedar vacío!</span>
+                            <span *ngIf="mgrango">Escriba un margen de utilidad entre 0 y 100!</span>
+                        </div>
+                    </div>
+                </div> 
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label for="dpreciov">Precio Venta</label>
+                        <input type="number" class="form-control" formControlName="dpreciov" [ngClass]="{'is-invalid': vprecv || vprecm}" id="dpreciov" (change)="chPreciovt()">
+                        <div *ngIf="vprecv || vprecm" class="invalid-feedback">
+                            <span *ngIf="vprev">¡Escriba un precio mayor a cero!</span>
+                            <span *ngIf="vprem">¡Escriba un precio no negativo!</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label for="dimporte">Importe</label>
+                        <input type="number" class="form-control" formControlName="dimporte" [ngClass]="{'is-invalid': vprecv }" id="dimporte" readonly>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-9"></div>
+                <div class="col-md-3 button-items mrgtop2">
+                    <button class="btn btn-success btn-rounded btnadp" (click)="edTbProdCc(); modal.dismiss('Cross click')" type="button"><i class="mdi mdi-content-save-move"></i> Modificar Detalle</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</ng-template>

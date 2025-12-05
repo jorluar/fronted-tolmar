@@ -1,0 +1,500 @@
+<div class="container-fluid">
+
+    <!-- start page title --> 
+    <div class="bg-soft bg-info pdg">
+      <app-page-title title=" >> REPORTE DE PERSONAL <<" [breadcrumbItems]="breadCrumbItems"></app-page-title>
+    </div>
+    <!-- end page title -->  
+    <div class="row">
+      <div class="card">
+            <div class="card-body mb-30">
+                <h4 class="card-title"><i class="mdi mdi-book-edit"></i> ::. Seleccione los parametros para generar el reporte de personal .:: <i class="mdi mdi-book-edit"></i></h4>
+                <hr/>
+                <ul ngbNav #customNav="ngbNav" [activeId]="1" class="nav-tabs nav-tabs-custom nav-justified">
+                    <li [ngbNavItem]="1">
+                      <a ngbNavLink>
+                        <span class="d-block d-sm-none"><i class="fas fa-home"></i></span>
+                        <span class="d-none d-sm-block">Reporte de Empleados</span>
+                      </a>
+                      <ng-template ngbNavContent>
+                        <ng-template [ngTemplateOutlet]="tabemployee"></ng-template>
+                      </ng-template>
+                    </li>
+                    <li [ngbNavItem]="2">
+                      <a ngbNavLink>
+                        <span class="d-block d-sm-none"><i class="far fa-user"></i></span>
+                        <span class="d-none d-sm-block">Reporte de Clientes</span>
+                      </a>
+                      <ng-template ngbNavContent>
+                        <ng-template [ngTemplateOutlet]="tabclient"></ng-template>
+                      </ng-template>
+                    </li>
+                    <li [ngbNavItem]="3">
+                        <a ngbNavLink>
+                          <span class="d-block d-sm-none"><i class="far fa-user"></i></span>
+                          <span class="d-none d-sm-block">Reporte de Proveedores</span>
+                        </a>
+                        <ng-template ngbNavContent>
+                          <ng-template [ngTemplateOutlet]="tabprovider"></ng-template>
+                        </ng-template>
+                      </li>
+                </ul>
+                <div [ngbNavOutlet]="customNav"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<ng-template #tabemployee>
+  <form class="needs-validation" (ngSubmit)="rptEmployees()" [formGroup]="employeeFrGr">
+    <div class="row mrgt">
+        <div class="col-md-3">
+            <div class="mb-3">
+                <label for="estado">Estado</label>
+                <div class="col-md-10">
+                    <select class="form-select" formControlName="estado">
+                      <option value="All">Todos</option>
+                      <option value="Habilitado">Habilitado</option>
+                      <option value="Deshabilitado">Deshabilitado</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+          <div class="mb-3">
+              <label for="perfil">Perfil</label>
+              <div class="col-md-10">
+                  <select class="form-select" formControlName="perfil" (change)="chPerfil()">
+                    <option value="All">Todos</option>
+                    <option value="Específico">Específico</option>
+                  </select>
+              </div>
+          </div>
+        </div>
+        <div class="col-md-3" *ngIf="dvperfil">
+            <div class="mb-3">
+                <label for="fcpf_id">Seleccione Perfil</label>
+                <ng-select 
+                [items]="selectPf"
+                bindLabel="nombre" 
+                bindValue="id" 
+                formControlName="fcpf_id"
+                [virtualScroll]="true"
+                [ngClass]="{'is-invalid': vperfil}"
+                ></ng-select>
+                <div *ngIf="vperfil" class="invalid-feedback">
+                    <span>Seleccione un perfil!</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+          <div class="mb-3">
+              <label for="planilla">Planilla</label>
+              <div class="col-md-10">
+                  <select class="form-select" formControlName="planilla" (change)="chNomina()">
+                    <option value="All">Todas</option>
+                    <option value="Específico">Específico</option>
+                  </select>
+              </div>
+          </div>
+        </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3" *ngIf="dvnomina">
+        <div class="mb-3">
+          <label for="planilla">Planilla</label>
+          <div class="col-md-10">
+              <select class="form-select" formControlName="fctn_id">
+                <option value="1">Planilla Semanal</option>
+                <option value="2">Planilla Quincenal</option>
+                <option value="3">Planilla Mensual</option>
+              </select>
+          </div>
+        </div>
+    </div>
+      <div class="col-md-6 mrgtb">
+        <span class="alert alert-warning" *ngIf="emptyEmp">>> No se encontraron registros con los parametros seleccionados <<</span>
+      </div>
+      <div class="col-md-3 mrgtb">
+          <div class="button-items">
+              <button class="btn btn-primary btn-rounded" type="submit"><i class="mdi mdi-book-sync"></i> Generar Reporte</button>
+          </div>
+        </div>
+    </div> 
+  </form>
+  <div class="row mrgtb" *ngIf="tbEmployee">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-body">
+            <div class="row mb-3">
+              <div class="col-md-10">
+                <h3 class="card-title"><i class="mdi mdi-account-group"></i> ::. Reporte de empleados registrados .:: <i class="mdi mdi-account-group"></i></h3>
+              </div>
+              <div class="col-md-2 btnrg">
+                  <button class="btn btn-success" (click)="expExEmp()"><i class="mdi mdi-file-excel"></i> Exportar a Excel</button>
+              </div>
+              <hr/>
+            </div>
+            <div class="row mb-md-2 mrgtb">
+              <div class="col-sm-12 col-md-6">
+                <div class="dataTables_length" id="tickets-table_length">
+                  <label
+                    class="d-inline-flex align-items-center">Mostrando
+                    <select name="tickets-table_length" aria-controls="tickets-table" name="pageSize"
+                      [(ngModel)]="service.pageSize" class="form-control form-control-sm mx-2">
+                      <option [ngValue]="10">10</option>
+                      <option [ngValue]="25">25</option>
+                      <option [ngValue]="50">50</option>
+                      <option [ngValue]="100">100</option>
+                    </select> Entradas</label></div>
+              </div>
+              <!-- Search -->
+              <div class="col-sm-12 col-md-6">
+                <div id="tickets-table_filter" class="dataTables_filter text-md-end"><label
+                    class="d-inline-flex align-items-center">Buscar:
+                    <input type="text" name="searchTerm" class="form-control form-control-sm ms-2"
+                      aria-controls="tickets-table" [(ngModel)]="service.searchTerm"></label></div>
+              </div>
+              <!-- End search -->
+            </div>
+            <!-- Table -->
+            <div class="table-responsive">
+              <table id="basic-datatable" class="table table-bordered dt-responsive nowrap datatables no-footer dtr-inline">
+                <thead>
+                  <tr class="btn-dark">
+                    <th class="txcenter" sortable="NOMBRE" (sort)="onSort($event)">Nombre</th>
+                    <th class="txcenter" sortable="IDENTIDAD" (sort)="onSort($event)">Identidad</th>
+                    <th class="txcenter" sortable="TELEFONO" (sort)="onSort($event)">Teléfono</th>
+                    <th class="txcenter" sortable="CORREO" (sort)="onSort($event)">Correo</th>
+                    <th class="txcenter" sortable="FECHA_NAC" (sort)="onSort($event)">Fecha Nac.</th>
+                    <th class="txcenter" sortable="SALARIO" (sort)="onSort($event)">SALARIO</th>
+                    <th class="txcenter" sortable="PERFIL" (sort)="onSort($event)">PERFIL</th>
+                    <th class="txcenter" sortable="PLANILLA" (sort)="onSort($event)">PLANILLA</th>
+                  </tr>
+                </thead>
+                <tbody *ngFor="let table of tables$ | async">
+                  <tr>
+                      <td class="txcenter">
+                          <ngb-highlight [result]="table.NOMBRE" [term]="service.searchTerm"></ngb-highlight>
+                      </td>
+                      <td class="txcenter">
+                          <ngb-highlight [result]="table.IDENTIDAD" [term]="service.searchTerm"></ngb-highlight>
+                      </td>
+                      <td class="txcenter">
+                          <ngb-highlight [result]="table.TELEFONO" [term]="service.searchTerm"></ngb-highlight>
+                      </td>
+                      <td class="txcenter">
+                          <ngb-highlight [result]="table.CORREO" [term]="service.searchTerm"></ngb-highlight>
+                      </td>
+                      <td class="txcenter">
+                          <ngb-highlight [result]="table.FECHA_NAC | date: 'dd/MM/YYYY'" [term]="service.searchTerm"></ngb-highlight>
+                      </td>
+                      <td class="txcenter">
+                        <ngb-highlight [result]="table.SALARIO" [term]="service.searchTerm"></ngb-highlight>
+                      </td>
+                      <td class="txcenter">
+                        <ngb-highlight [result]="table.PERFIL" [term]="service.searchTerm"></ngb-highlight>
+                    </td>
+                    <td class="txcenter">
+                      <ngb-highlight [result]="table.PLANILLA" [term]="service.searchTerm"></ngb-highlight>
+                   </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <!-- End table -->
+            <div class="row justify-content-md-between align-items-md-center mt-2">
+              <div class="col-sm-12 col-md-5">
+                <div class="dataTables_info mb-2" id="tickets-table_info" role="status" aria-live="polite">Mostrando
+                  {{service.startIndex}} al
+                  {{service.endIndex}} de {{service.totalRecords}}
+                  entradas
+                </div>
+              </div>
+              <!-- Pagination -->
+              <div class="col-sm-12 col-md-5">
+                <div class="text-md-right float-md-end pagination-rounded">
+                  <ngb-pagination [collectionSize]="total$ | async" [(page)]="service.page" [pageSize]="service.pageSize">
+                  </ngb-pagination>
+                </div>
+              </div>
+              <!-- End Pagination -->
+            </div>
+          </div>
+        </div>
+      </div>
+  </div>
+</ng-template>
+<ng-template #tabclient>
+    <form class="needs-validation" (ngSubmit)="rptClients()" [formGroup]="clientFrGr">
+        <div class="row mrgt">
+          <div class="col-md-3">
+              <div class="mb-3">
+                  <label for="estado">Estado</label>
+                  <div class="col-md-10">
+                    <select class="form-select" formControlName="estado">
+                      <option value="All">Todos</option>
+                      <option value="Habilitado">Habilitado</option>
+                      <option value="Deshabilitado">Deshabilitado</option>
+                    </select>
+                </div>
+              </div>
+          </div>
+          <div class="col-md-3">
+            <div class="mb-3">
+              <label for="tipo">Tipo</label>
+              <div class="col-md-10">
+                <select class="form-select" formControlName="tipo">
+                  <option value="All">Todos</option>
+                  <option value="Contado">Contado</option>
+                  <option value="Crédito">Crédito</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="mb-3">
+              <label for="cliente">Cliente</label>
+              <div class="col-md-10">
+                  <select class="form-select" formControlName="cliente" (change)="chClient()">
+                    <option value="All">Todos</option>
+                    <option value="Específico">Específico</option>
+                  </select>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3" *ngIf="dvcliente">
+            <div class="mb-3">
+                <label for="fccl_id">Cliente</label>
+                <ng-select 
+                [items]="selectCl"
+                bindLabel="nombre" 
+                bindValue="id" 
+                formControlName="fccl_id"
+                [virtualScroll]="true"
+                [ngClass]="{'is-invalid': vcliente}"
+                ></ng-select>
+                <div *ngIf="vcliente" class="invalid-feedback">
+                    <span>Seleccione un cliente!</span>
+                </div>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6 mrgtb">
+            <span class="alert alert-warning" *ngIf="emptyCli">>> No se encontraron registros con los parametros seleccionados <<</span>
+          </div>
+            <div class="col-md-3 mrgtb">
+                <div class="button-items">
+                    <button class="btn btn-primary btn-rounded" type="submit"><i class="mdi mdi-book-sync"></i> Generar Reporte</button>
+                </div>
+            </div>
+        </div> 
+    </form>
+    <div class="row mrgtb" *ngIf="tbClientes">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-body">
+            <div class="row mb-3">
+              <div class="col-md-10">
+                <h3 class="card-title"><i class="mdi mdi-account-group"></i> ::. Reporte de clientes registrados .:: <i class="mdi mdi-account-group"></i></h3>
+              </div>
+              <div class="col-md-2 btnrg">
+                  <button class="btn btn-success" (click)="expExCli()"><i class="mdi mdi-file-excel"></i> Exportar a Excel</button>
+              </div>
+              <hr/>
+            </div>
+            <div class="row mb-md-2 mrgtb">
+              <div class="col-sm-12 col-md-6">
+                <div class="dataTables_length" id="tickets-table_length2">
+                  <label
+                    class="d-inline-flex align-items-center">Mostrando
+                    <select name="tickets-table_length2" aria-controls="tickets-table" name="pageSize"
+                      [(ngModel)]="servicec.pageSize" class="form-control form-control-sm mx-2">
+                      <option [ngValue]="10">10</option>
+                      <option [ngValue]="25">25</option>
+                      <option [ngValue]="50">50</option>
+                      <option [ngValue]="100">100</option>
+                    </select> Entradas</label></div>
+              </div>
+              <!-- Search -->
+              <div class="col-sm-12 col-md-6">
+                <div id="tickets-table_filter" class="dataTables_filter text-md-end"><label
+                    class="d-inline-flex align-items-center">Buscar:
+                    <input type="text" name="searchTerm" class="form-control form-control-sm ms-2"
+                      aria-controls="tickets-table" [(ngModel)]="servicec.searchTerm"></label></div>
+              </div>
+              <!-- End search -->
+            </div>
+            <!-- Table -->
+            <div class="table-responsive">
+              <table id="basic-datatable" class="table table-bordered dt-responsive nowrap datatables no-footer dtr-inline">
+                <thead>
+                  <tr class="btn-dark">
+                    <th class="txcenter" sortable="NOMBRE" (sort)="onSortc($event)">Nombre</th>
+                    <th class="txcenter" sortable="IDENTIDAD" (sort)="onSortc($event)">Identidad</th>
+                    <th class="txcenter" sortable="RTN" (sort)="onSortc($event)">RTN</th>
+                    <th class="txcenter" sortable="TELEFONO" (sort)="onSortc($event)">Teléfono</th>
+                    <th class="txcenter" sortable="CORREO" (sort)="onSortc($event)">Correo</th>
+                    <th class="txcenter" sortable="CREDITO" (sort)="onSortc($event)">Crédito</th>
+                    <th class="txcenter" sortable="LIMITE_CREDITO" (sort)="onSortc($event)">Límite Cred.</th>
+                    <th class="txcenter" sortable="CREDITO_ACTUAL" (sort)="onSortc($event)">Cred. Actual</th>
+                  </tr>
+                </thead>
+                <tbody *ngFor="let tablec of tablesc$ | async">
+                  <tr>
+                      <td class="txcenter">
+                          <ngb-highlight [result]="tablec.NOMBRE" [term]="servicec.searchTerm"></ngb-highlight>
+                      </td>
+                      <td class="txcenter">
+                          <ngb-highlight [result]="tablec.IDENTIDAD" [term]="servicec.searchTerm"></ngb-highlight>
+                      </td>
+                      <td class="txcenter">
+                        <ngb-highlight [result]="tablec.RTN" [term]="servicec.searchTerm"></ngb-highlight>
+                      </td>
+                      <td class="txcenter">
+                          <ngb-highlight [result]="tablec.TELEFONO" [term]="servicec.searchTerm"></ngb-highlight>
+                      </td>
+                      <td class="txcenter">
+                          <ngb-highlight [result]="tablec.CORREO" [term]="servicec.searchTerm"></ngb-highlight>
+                      </td>
+                      <td class="txcenter">
+                        <ngb-highlight [result]="tablec.CREDITO" [term]="servicec.searchTerm"></ngb-highlight>
+                      </td>
+                      <td class="txcenter">
+                        <ngb-highlight [result]="tablec.LIMITE_CREDITO" [term]="servicec.searchTerm"></ngb-highlight>
+                    </td>
+                    <td class="txcenter">
+                      <ngb-highlight [result]="tablec.CREDITO_ACTUAL" [term]="servicec.searchTerm"></ngb-highlight>
+                   </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <!-- End table -->
+            <div class="row justify-content-md-between align-items-md-center mt-2">
+              <div class="col-sm-12 col-md-5">
+                <div class="dataTables_info mb-2" id="tickets-table_info2" role="status" aria-live="polite">Mostrando
+                  {{servicec.startIndex}} al
+                  {{servicec.endIndex}} de {{servicec.totalRecords}}
+                  entradas
+                </div>
+              </div>
+              <!-- Pagination -->
+              <div class="col-sm-12 col-md-5">
+                <div class="text-md-right float-md-end pagination-rounded">
+                  <ngb-pagination [collectionSize]="total$ | async" [(page)]="servicec.page" [pageSize]="servicec.pageSize">
+                  </ngb-pagination>
+                </div>
+              </div>
+              <!-- End Pagination -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</ng-template>
+<ng-template #tabprovider>
+  <div class="row mrgtb">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body">
+          <div class="row mb-3">
+            <div class="col-md-10">
+              <h3 class="card-title"><i class="mdi mdi-account-group"></i> ::. Reporte de proveedores registrados .:: <i class="mdi mdi-account-group"></i></h3>
+            </div>
+            <div class="col-md-2 btnrg">
+                <button class="btn btn-success" (click)="expExProv()"><i class="mdi mdi-file-excel"></i> Exportar a Excel</button>
+            </div>
+            <hr/>
+          </div>
+          <div class="row mb-md-2 mrgtb">
+            <div class="col-sm-12 col-md-6">
+              <div class="dataTables_length" id="tickets-table_length3">
+                <label
+                  class="d-inline-flex align-items-center">Mostrando
+                  <select name="tickets-table_length3" aria-controls="tickets-table" name="pageSize"
+                    [(ngModel)]="servicep.pageSize" class="form-control form-control-sm mx-2">
+                    <option [ngValue]="10">10</option>
+                    <option [ngValue]="25">25</option>
+                    <option [ngValue]="50">50</option>
+                    <option [ngValue]="100">100</option>
+                  </select> Entradas</label></div>
+            </div>
+            <!-- Search -->
+            <div class="col-sm-12 col-md-6">
+              <div id="tickets-table_filter" class="dataTables_filter text-md-end"><label
+                  class="d-inline-flex align-items-center">Buscar:
+                  <input type="text" name="searchTerm" class="form-control form-control-sm ms-2"
+                    aria-controls="tickets-table" [(ngModel)]="servicep.searchTerm"></label></div>
+            </div>
+            <!-- End search -->
+          </div>
+          <!-- Table -->
+          <div class="table-responsive">
+            <table id="basic-datatable" class="table table-bordered dt-responsive nowrap datatables no-footer dtr-inline">
+              <thead>
+                <tr class="btn-dark">
+                  <th class="txcenter" sortable="NOMBRE" (sort)="onSortp($event)">Nombre</th>
+                  <th class="txcenter" sortable="RTN" (sort)="onSortp($event)">RTN</th>
+                  <th class="txcenter" sortable="TELEFONO" (sort)="onSortp($event)">Teléfono</th>
+                  <th class="txcenter" sortable="CORREO" (sort)="onSortp($event)">Correo</th>
+                  <th class="txcenter" sortable="CONTACTO" (sort)="onSortp($event)">Contacto</th>
+                  <th class="txcenter" sortable="NO_CONTACTO" (sort)="onSortp($event)">No. Contacto</th>
+                  <th class="txcenter" sortable="ESTADO" (sort)="onSortp($event)">Estado</th>
+                  <th class="txcenter" sortable="DIRECCION" (sort)="onSortp($event)">Dirección</th>
+                </tr>
+              </thead>
+              <tbody *ngFor="let tablep of tablesp$ | async">
+                <tr>
+                    <td class="txcenter">
+                        <ngb-highlight [result]="tablep.NOMBRE" [term]="servicep.searchTerm"></ngb-highlight>
+                    </td>
+                    <td class="txcenter">
+                      <ngb-highlight [result]="tablep.RTN" [term]="servicep.searchTerm"></ngb-highlight>
+                    </td>
+                    <td class="txcenter">
+                        <ngb-highlight [result]="tablep.TELEFONO" [term]="servicep.searchTerm"></ngb-highlight>
+                    </td>
+                    <td class="txcenter">
+                        <ngb-highlight [result]="tablep.CORREO" [term]="servicep.searchTerm"></ngb-highlight>
+                    </td>
+                    <td class="txcenter">
+                      <ngb-highlight [result]="tablep.CONTACTO" [term]="servicep.searchTerm"></ngb-highlight>
+                    </td>
+                    <td class="txcenter">
+                      <ngb-highlight [result]="tablep.NO_CONTACTO" [term]="servicep.searchTerm"></ngb-highlight>
+                  </td>
+                  <td class="txcenter">
+                    <ngb-highlight [result]="tablep.ESTADO" [term]="servicep.searchTerm"></ngb-highlight>
+                 </td>
+                 <td class="txcenter">
+                  <ngb-highlight [result]="tablep.DIRECCION" [term]="servicep.searchTerm"></ngb-highlight>
+              </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- End table -->
+          <div class="row justify-content-md-between align-items-md-center mt-2">
+            <div class="col-sm-12 col-md-5">
+              <div class="dataTables_info mb-2" id="tickets-table_info3" role="status" aria-live="polite">Mostrando
+                {{servicep.startIndex}} al
+                {{servicep.endIndex}} de {{servicep.totalRecords}}
+                entradas
+              </div>
+            </div>
+            <!-- Pagination -->
+            <div class="col-sm-12 col-md-5">
+              <div class="text-md-right float-md-end pagination-rounded">
+                <ngb-pagination [collectionSize]="total$ | async" [(page)]="servicep.page" [pageSize]="servicep.pageSize">
+                </ngb-pagination>
+              </div>
+            </div>
+            <!-- End Pagination -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>
