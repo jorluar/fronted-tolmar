@@ -180,28 +180,29 @@ export class CobroCajaComponent implements OnInit {
   }
   //--Imprimir ticket de factura de venta-- 
   printTk(idVenta, cop){
-    console.log('idvta: ' + idVenta)
-    console.log('# copia: ' + cop)
     const formData:FormData = new FormData()
     formData.append('idVenta', idVenta)
-
-    this._ventaService.ticket(formData).subscribe(
+    if(cop == "O"){
+      //--Imprime factura original
+      this._ventaService.ticket(formData).subscribe(
       response => {
         console.log('Ticket original! ');
-        if(cop == "O"){
-          this._ventaService.ticket(formData).subscribe(
-            response => {
-              console.log('despues de imprimir tiket: ' + JSON.stringify(response))
-              console.log('Copia # 1 ');
-            },
-            error => {
-              console.log(error);
-            });
-        }
+        //--Actualizar copia para dejar una en caja
+        this.printCopy(idVenta);
       },
       error => {
         console.log(error);
       });
+    }else{
+      //--Imprime una copia
+      this._ventaService.ticket(formData).subscribe(
+        response => {
+          console.log('----Copia ticket---');
+        },
+        error => {
+          console.log(error);
+        });
+    }
   }
   //--Imprimir ticket de devolución de venta--
   printTkdv(idVenta){
@@ -906,7 +907,7 @@ export class CobroCajaComponent implements OnInit {
     this._ventaService.upCopy(idfact).subscribe(
       response => { 
         if(response.status == 'Success'){  
-          // Imprimir ticket //
+          // Imprimir copia de ticket //
           this.printTk(idfact, 'C');
         }
       },error => {

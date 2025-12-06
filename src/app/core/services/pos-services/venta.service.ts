@@ -41,7 +41,7 @@ export class VentaService{
 	upCopy(idvta): Observable<any>{
 		let headers = new HttpHeaders().set('Content-Type','application/json');
 
-		return this._http.get(this.urltk+'vta_updatecp'+idvta, {headers: headers});
+		return this._http.get(this.urltk+'vta_updatecp/'+idvta, {headers: headers});
 	} 
 
 	//--Registrar Venta--//
