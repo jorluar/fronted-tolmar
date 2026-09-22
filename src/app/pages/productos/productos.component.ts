@@ -72,7 +72,8 @@ export class ProductosComponent implements OnInit {
     this.token = this.userLocStr.token;
     this.userPerm = this.userLocStr.permiso;
     let perfp = this.userLocStr.usr[0].idpf;
-    this.idsucursal = this.userLocStr.usr[0].sucursal;
+    //this.idsucursal = this.userLocStr.usr[0].sucursal; 
+    this.idsucursal=1;
     this.nsucursal = this.userLocStr.usr[0].nsucursal;
     
     /**validar perfil */
@@ -104,7 +105,7 @@ export class ProductosComponent implements OnInit {
 
   ngOnInit(): void {
     this.breadCrumbItems = [{ label: 'Configuración' }, { label: 'productos', active: true }];
-    this.vAlmacen=false;
+    this.vAlmacen=false; this.arrDetPrecProducts=[];
     this.arrAlmacenes=[]; this.selectAlmc=[];
     this.arrAlmacenes.push({id: 1});
     let idap=0;
@@ -240,12 +241,14 @@ export class ProductosComponent implements OnInit {
   //--change unidad de medida
   chunidadm(){
     let vunids = this.formdp.unidad.value;
-    if(vunids == 2 || vunids == 3){
+    if(vunids == 2 || vunids == 3 || vunids == 5){
       this.dvunisl=true;
       if(vunids == 2 ){
         this.dsunidad = "Caja";
       }else if(vunids == 3 ){
         this.dsunidad = "Bolsa";
+      }else{
+        this.dsunidad = "Libra";
       }
     }else{
       this.dvunisl=false; this.dsunidad='';
@@ -258,8 +261,8 @@ export class ProductosComponent implements OnInit {
     this.dtprecvac=false;
     if(vopc == "Si"){
       let vuni = this.form.fcun_id.value;
-      if(vuni == 1 || vuni == 4){
-         if(this.arrDetPrecProducts.length > 0){
+      if(vuni == 1 || vuni == 4 || vuni == 5 || vuni == 12){
+        if(this.arrDetPrecProducts.length > 0){
           this.tbPrecProd=true;
         }else{
           this.tbPrecProd=false;
@@ -270,11 +273,14 @@ export class ProductosComponent implements OnInit {
         this.modalService.open(mdPrecios, { size: 'lg', centered: true });
         this.formdp.unidad.setValue(4);
         this.formdp.valor.setValue(0);
-        if(vuni == 1){
-          this.selectUni.push({id:1, nombre:'Unidad'}, {id:2, nombre:'Caja'}, {id:3, nombre:'Bolsa'})
+        this.selectUni.push({id:1, nombre:'Unidad'}, {id:2, nombre:'Caja'}, {id:4, nombre:'Bolsa'}, {id:5, nombre:'Libra'},{id:10, nombre:'Pie'}, {id:12, nombre:'Rollo'});
+        /*if(vuni == 1){
+          this.selectUni.push({id:1, nombre:'Unidad'}, {id:2, nombre:'Caja'}, {id:4, nombre:'Bolsa'}, {id:5, nombre:'Libra'},{id:10, nombre:'Pie'}, {id:12, nombre:'Rollo'})
+        }else if(vuni == 12){
+          this.selectUni.push({id:10, nombre:'Pie'}, {id:12, nombre:'Rollo'})
         }else{
-          this.selectUni.push({id:4, nombre:'Libra'}, {id:10, nombre:'Arroba'})
-        }
+          this.selectUni.push({id:5, nombre:'Libra'}, {id:13, nombre:'Arroba'})
+        }*/
       }else{
         this.dvuni=true; this.form.multiprec.setValue('No');
         this.arrDetPrecProducts=[];
@@ -363,8 +369,8 @@ export class ProductosComponent implements OnInit {
   }
   /** change margen utilidad para calcular precio de venta */
   chmargen(){
-    let vmarg = parseFloat(this.form.fcpr_margen.value);
-    let prec = parseFloat(this.form.fcpr_precio_costo.value);
+    let vmarg = parseFloat(this.form.fcpr_margen.value); //54
+    let prec = parseFloat(this.form.fcpr_precio_costo.value);//12
     let calcutil = this.form.fcpr_isv.value;
 
     if(vmarg > 0 && vmarg <= 100 && prec > 0){
@@ -482,7 +488,7 @@ export class ProductosComponent implements OnInit {
         console.log(error);
       });
   }
-  /** Listar todos los productos activos */
+  /** Listar todos los productos activos */  
   getProductos(){
     this._productoService.getProductos().subscribe(
       response => {
@@ -655,6 +661,7 @@ export class ProductosComponent implements OnInit {
         vtitle = 'Se procederá a la actualización del producto'
         btnconf = 'Si, Actualizar producto!' 
       }
+      //console.log('dataBackend: ' + JSON.stringify(this.productoFrGr.value))
 
       //--Validar registro por el usuario--
       const swalWithBootstrapButtons = Swal.mixin({
@@ -684,13 +691,21 @@ export class ProductosComponent implements OnInit {
               this._productoService.register(this.token, this.productoFrGr.value).subscribe(
                 response => {
                   if(response.status == 'Success'){
-                    let idnwprod = parseInt(response.product);
-                    this.form.fcpr_id.setValue(idnwprod);
-                    swalWithBootstrapButtons.fire(
-                      'Guardado!',
-                      'El producto se creó correctamente.!',
-                      'success'
-                    );
+                    if(response.type == 'Ok'){
+                      let idnwprod = parseInt(response.product);
+                      this.form.fcpr_id.setValue(idnwprod);
+                      swalWithBootstrapButtons.fire(
+                        'Guardado!',
+                        'El producto se creó correctamente.!',
+                        'success'
+                      );
+                    }else{
+                      swalWithBootstrapButtons.fire(
+                        'Ya existe!',
+                        'El codigo del producto ya está registrado.!',
+                        'warning'
+                      );
+                    }
                   }
                   if(this.archivos.length > 0){
                     //--Verificar si se cargó imagen de producto
@@ -740,11 +755,15 @@ export class ProductosComponent implements OnInit {
   }
   //--Actualizar estado de producto
   updateProd(edprod){
-    let vsts = '';
+    let vsts = '', txtsts='', rsmj='';
     if(edprod.fcpr_estado == 'Habilitado'){
       vsts = 'Deshabilitado';
+      txtsts='Se procederá a deshabilitar el producto.'
+      rsmj='Sí, deshabilitar';
     }else{
       vsts = 'Habilitado';
+      txtsts='Se procederá a habilitar el producto.'
+      rsmj='Sí, habilitar';
     }
     this.formup.fcpr_estado.setValue(vsts);
     this.formup.fcpr_id.setValue(edprod.fcpr_id);
@@ -761,16 +780,16 @@ export class ProductosComponent implements OnInit {
 
     swalWithBootstrapButtons
       .fire({
-        title: 'Se procederá a la actualización del estado del producto',
+        title: txtsts,
         text: '¿Desea continuar?',
         icon: 'warning',
-        confirmButtonText: 'Si, Actualizar producto!',
+        confirmButtonText: rsmj,
         cancelButtonText: 'No, cancelar proceso!',
         showCancelButton: true
       })
       .then(result => {
         if (result.value) {
-         
+          //console.log('data: ' + JSON.stringify(this.updateproFrGr.value))
           this._productoService.updatepro(this.token, this.updateproFrGr.value).subscribe(
             response => {
               if(response.status == 'Success'){
@@ -779,6 +798,9 @@ export class ProductosComponent implements OnInit {
                   'El estado del producto se actualizó correctamente.!',
                   'success'
                 );
+                this.getProductos();
+                this.getAlmacenes();
+                this.getAlmacenPro(1);
               }
             },
             error => {
@@ -798,7 +820,7 @@ export class ProductosComponent implements OnInit {
   }
   /** Actualizar información de producto */
   editProduct(prod){
-    this.postform='Edit';  this.rcategory=true; 
+    this.postform='Edit';  this.rcategory=true;  this.arrDetPrecProducts=[];
     this.getAlmacenes(); 
     this.arrAlmacenes=[];
     this.txsubmit = 'Actualizar producto'; this.vAlmacen=false;

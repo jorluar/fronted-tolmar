@@ -51,6 +51,11 @@ import { RegaliasComponent } from './regalias/regalias.component';
 import { CuentasPagarComponent } from './cuentas-pagar/cuentas-pagar.component';
 import { RptPagosClientesComponent } from './rpt-pagos-clientes/rpt-pagos-clientes.component';
 import { VehiculosComponent } from './vehiculos/vehiculos.component';
+import { AsistenciaComponent } from './asistencia/asistencia.component';
+import {ContabilidadComponent} from './contabilidad/contabilidad.component';
+import { RptContableComponent } from './rpt-contable/rpt-contable.component';
+import { UserManualComponent } from './user-manual/user-manual.component';
+import { RptVtaUtilComponent } from './rpt-vta-util/rpt-vta-util.component';
 //** Fin paginas del sistema */
 
 const routes: Routes = [
@@ -109,7 +114,12 @@ const routes: Routes = [
   { path: 'canje_regalia', component: RegaliasComponent},
   { path: 'cuentas_por_pagar', component: CuentasPagarComponent},
   { path: 'pago_clientes', component: RptPagosClientesComponent},
-  { path: 'vehiculos', component: VehiculosComponent}
+  { path: 'vehiculos', component: VehiculosComponent},
+  { path: 'asistencia', component: AsistenciaComponent},
+  { path: 'contabilidad', component: ContabilidadComponent},
+  { path: 'rpt-contable', component: RptContableComponent},
+  { path: 'manual', component: UserManualComponent},
+  { path: 'rpt-vta-util', component: RptVtaUtilComponent}
 ];
 
 @NgModule({

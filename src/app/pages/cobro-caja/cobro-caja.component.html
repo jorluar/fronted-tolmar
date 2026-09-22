@@ -169,7 +169,7 @@
                         <th class="txcenter" sortable="accion" (sort)="onSort($event)">Acción</th>
                     </tr>
                   </thead>
-                  <tbody *ngFor="let table of tables$ | async;let i=index">
+                  <tbody *ngFor="let table of tables$ | async;let i=index"> 
                     <tr>
                         <td class="txcenter">
                             <ngb-highlight [result]="table.fcvta_fecha | date: 'dd/MM/YYYY'" [term]="service.searchTerm"></ngb-highlight>
@@ -204,7 +204,7 @@
                             <button type="button" class="btn btn-info mrh" (click)="cobrarVenta(table)" *ngIf="table.estado=='Registrada'"><i class="mdi mdi-briefcase-edit"></i> Cobrar</button>
                             <button type="button" class="btn btn-warning mrh" (click)="detVenta(table); largeModal(largeDataModal)"><i class="mdi mdi-ballot"></i> Detalle</button>
                             <button type="button" class="btn btn-danger mrh" *ngIf="table.estado=='Cobrada'" (click)="printCopy(table.fcvta_id)"><i class="mdi mdi-printer-pos"></i> Re-Imprimir</button>
-                            <button type="button" class="btn btn-secondary mrh" *ngIf="table.estado=='Cobrada'" (click)="vtaPdf(table.fcvta_id)"><i class="mdi mdi-printer-pos"></i> PDF</button>
+                            <button type="button" class="btn btn-secondary mrh" *ngIf="table.estado=='Cobrada'" (click)="vtaPdf(table.fcvta_id)"><i class="mdi mdi-printer-pos"></i> PDF</button> 
                           </td>
                     </tr>
                   </tbody>

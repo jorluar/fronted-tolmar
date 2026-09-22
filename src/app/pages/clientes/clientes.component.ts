@@ -136,10 +136,10 @@ export class ClientesComponent implements OnInit {
       //--Text alert
       let vtitle='', btnconf='';
       if(this.postform == 'New'){
-        vtitle = 'Se procederá al registro dEl cliente'
+        vtitle = 'Se procederá al registro del cliente'
         btnconf = 'Si, Registrar cliente!' 
       }else{
-        vtitle = 'Se procederá a la actualización dEl cliente'
+        vtitle = 'Se procederá a la actualización del cliente'
         btnconf = 'Si, Actualizar cliente!' 
       }
 

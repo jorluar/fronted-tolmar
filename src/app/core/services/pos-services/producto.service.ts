@@ -84,7 +84,7 @@ export class ProductoService{
 
 		return this._http.get(this.url+'prod_showstk/'+idpro+'/'+idalm+'/'+md, {headers: headers}); 
 	}
-
+ 
 	// Obtener los Productos activos
 	getProductoh(): Observable<any>{
 		let headers = new HttpHeaders().set('Content-Type', 'application/json');
@@ -167,6 +167,7 @@ export class ProductoService{
 
 		return this._http.get(this.url+'prod_showstproal/'+idpro+'/'+idalm, {headers: headers}); 
 	}
+
 	//--Consultar planilla
 	getPlantilla(): Observable<any>{
 		let headers = new HttpHeaders().set('Content-Type', 'application/json');
@@ -194,5 +195,12 @@ export class ProductoService{
 		let headers = new HttpHeaders().set('Content-Type','application/json');
 
 		return this._http.get(this.url+'prod_showprecp/'+idp, {headers: headers}); 
+	}
+
+	//--Consultar todos los productos que han tenido algun movimiento en sistema
+	getProductokx(): Observable<any>{
+		let headers = new HttpHeaders().set('Content-Type', 'application/json');
+
+		return this._http.get(this.url+'prod_showprokx', {headers: headers});
 	}
 }

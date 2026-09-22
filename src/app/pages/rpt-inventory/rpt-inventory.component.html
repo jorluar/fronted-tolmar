@@ -68,7 +68,7 @@
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                           <div class="mb-3">
                               <label for="almacen">Almacenes</label>
                               <div class="col-md-10">
@@ -95,7 +95,35 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-3"></div>
+                        <div class="col-md-2">
+                           <div class="mb-3">
+                              <label for="almacen">Producto:</label>
+                              <div class="col-md-10">
+                                  <select class="form-select" formControlName="producto" (change)="chProdc()">
+                                    <option value="All">Todos</option>
+                                    <option value="Específico">Específico</option>
+                                  </select>
+                              </div>
+                          </div>
+                        </div>
+                        <div class="col-md-5" *ngIf="dvproduct">
+                           <div class="mb-3">
+                                <label for="fcpr_id">Seleccione Producto.</label>
+                                <ng-select 
+                                [items]="selectpk"
+                                bindLabel="nombre" 
+                                bindValue="id" 
+                                formControlName="fcpr_id"
+                                [virtualScroll]="true"
+                                [ngClass]="{'is-invalid': vproduct}"
+                                ></ng-select>
+                                <div *ngIf="vproduct" class="invalid-feedback">
+                                    <span>Seleccione un producto!</span>
+                                </div>
+                            </div>
+                        </div>
+                      </div>
+                      <div class="row">
                         <div class="col-md-3 mrgtb">
                             <div class="button-items">
                                 <button class="btn btn-primary btn-rounded" type="submit"><i class="mdi mdi-book-sync"></i> Generar Reporte</button>
@@ -149,14 +177,16 @@
                                 <thead>
                                   <tr class="btn-dark">
                                     <th class="txcenter" sortable="CODIGO" (sort)="onSort($event)">Código</th>
-                                    <th class="txcenter" sortable="PRODUCTO" (sort)="onSort($event)">Producto</th>
+                                    <th class="txcenter" sortable="DESCRIPCION" (sort)="onSort($event)">Producto</th>
                                     <th class="txcenter" sortable="DIVISION" (sort)="onSort($event)">División</th>
                                     <th class="txcenter" sortable="CATEGORIA" (sort)="onSort($event)">Categoría</th>
+                                    <th class="txcenter" sortable="STOCK_GENERAL" (sort)="onSort($event)">Stock_Gen.</th>
+                                    <th class="txcenter" sortable="CANT_ALMACEN" (sort)="onSort($event)">Cant. Almacen</th>
                                     <th class="txcenter" sortable="ALMACEN" (sort)="onSort($event)">Almacen</th>
-                                    <th class="txcenter" sortable="CANTIDAD" (sort)="onSort($event)">Cantidad</th>
-                                    <th class="txcenter" sortable="STOCK_GENERAL" (sort)="onSort($event)">STOCK</th>
                                     <th class="txcenter" sortable="PRECIO_COSTO" (sort)="onSort($event)">PRECIO_COSTO</th>
                                     <th class="txcenter" sortable="PRECIO_VENTA" (sort)="onSort($event)">PRECIO_VENTA</th>
+                                    <th class="txcenter" sortable="ULTIMA_COMPRA" (sort)="onSort($event)">Ult. Compra</th>
+                                    <th class="txcenter" sortable="ULTIMA_VENTA" (sort)="onSort($event)">Ult. Venta</th>
                                   </tr>
                                 </thead>
                                 <tbody *ngFor="let table of tables$ | async">
@@ -165,7 +195,7 @@
                                           <ngb-highlight [result]="table.CODIGO" [term]="service.searchTerm"></ngb-highlight>
                                       </td>
                                       <td class="txcenter">
-                                          <ngb-highlight [result]="table.PRODUCTO" [term]="service.searchTerm"></ngb-highlight>
+                                          <ngb-highlight [result]="table.DESCRIPCION" [term]="service.searchTerm"></ngb-highlight>
                                       </td>
                                       <td class="txcenter">
                                           <ngb-highlight [result]="table.DIVISION" [term]="service.searchTerm"></ngb-highlight>
@@ -174,13 +204,13 @@
                                           <ngb-highlight [result]="table.CATEGORIA" [term]="service.searchTerm"></ngb-highlight>
                                       </td>
                                       <td class="txcenter">
-                                          <ngb-highlight [result]="table.ALMACEN" [term]="service.searchTerm"></ngb-highlight>
+                                          <ngb-highlight [result]="table.STOCK_GENERAL" [term]="service.searchTerm"></ngb-highlight>
                                       </td>
                                       <td class="txcenter">
-                                        <ngb-highlight [result]="table.CANTIDAD" [term]="service.searchTerm"></ngb-highlight>
+                                        <ngb-highlight [result]="table.CANT_ALMACEN" [term]="service.searchTerm"></ngb-highlight>
                                       </td>
                                       <td class="txcenter">
-                                        <ngb-highlight [result]="table.STOCK_GENERAL" [term]="service.searchTerm"></ngb-highlight>
+                                        <ngb-highlight [result]="table.ALMACEN" [term]="service.searchTerm"></ngb-highlight>
                                     </td>
                                     <td class="txcenter">
                                       <ngb-highlight [result]="table.PRECIO_COSTO | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
@@ -188,6 +218,12 @@
                                    <td class="txcenter">
                                     <ngb-highlight [result]="table.PRECIO_VENTA | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
                                  </td>
+                                 <td class="txcenter">
+                                        <ngb-highlight [result]="table.ULTIMA_COMPRA" [term]="service.searchTerm"></ngb-highlight>
+                                    </td>
+                                     <td class="txcenter">
+                                        <ngb-highlight [result]="table.ULTIMA_VENTA" [term]="service.searchTerm"></ngb-highlight>
+                                    </td>
                                   </tr>
                                 </tbody>
                               </table>

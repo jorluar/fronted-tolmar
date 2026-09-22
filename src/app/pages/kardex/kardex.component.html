@@ -114,49 +114,53 @@
                   <thead>
                     <tr class="btn-dark">
                         <th class="txcenter" sortable="No" (sort)="onSort($event)">No.</th>
-                        <th class="txcenter" sortable="Fecha" (sort)="onSort($event)">Fecha</th>
-                        <th class="txcenter" sortable="Transaccion" (sort)="onSort($event)">Transacción</th>
-                        <th class="txcenter" sortable="Tipo" (sort)="onSort($event)">Tipo</th>
-                        <th class="txcenter" sortable="Codigo" (sort)="onSort($event)">Codigo</th>
-                        <th class="txcenter" sortable="Producto" (sort)="onSort($event)">Nombre</th>
-                        <th class="txcenter" sortable="Cantidad" (sort)="onSort($event)">Cantidad</th>
-                        <th class="txcenter" sortable="Precio_costo" (sort)="onSort($event)">Prec. Costo</th>
-                        <th class="txcenter" sortable="Precio_venta" (sort)="onSort($event)">Prec. Venta</th>
-                        <th class="txcenter" sortable="Almacen" (sort)="onSort($event)">Almacén</th>
+                        <th class="txcenter" sortable="N_FACTURA" (sort)="onSort($event)">N_FACTURA</th>
+                        <th class="txcenter" sortable="CLIENTE/PROVEEDOR" (sort)="onSort($event)">CLIENTE/PROVEEDOR</th>
+                        <th class="txcenter" sortable="FECHA_MOV" (sort)="onSort($event)">FECHA_MOV</th>
+                        <th class="txcenter" sortable="TIPO" (sort)="onSort($event)">TIPO</th>
+                        <th class="txcenter" sortable="CODIGO" (sort)="onSort($event)">CODIGO</th>
+                        <th class="txcenter" sortable="DESCRIPCION" (sort)="onSort($event)">DESCRIPCION</th>
+                        <th class="txcenter" sortable="CANT" (sort)="onSort($event)">CANT</th>
+                        <th class="txcenter" sortable="PRECIO_COSTO" (sort)="onSort($event)">PREC. COSTO</th>
+                        <th class="txcenter" sortable="PRECIO_VENTA" (sort)="onSort($event)">PREC. VENTA</th>
+                        <th class="txcenter" sortable="USUARIO" (sort)="onSort($event)">USUARIO</th>
                     </tr>
-                  </thead>
-                  <tbody *ngFor="let table of tables$ | async;let i=index">
+                  </thead> 
+                  <tbody *ngFor="let table of tables$ | async">
                     <tr>
                         <td class="txcenter">
-                            <ngb-highlight [result]="i + 1" [term]="service.searchTerm"></ngb-highlight>
+                            <ngb-highlight [result]="table.NO" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                         <td class="txcenter">
+                            <ngb-highlight [result]="table.N_FACTURA" [term]="service.searchTerm"></ngb-highlight>
                         </td>
                         <td class="txcenter">
-                            <ngb-highlight [result]="table.Fecha | date: 'dd/MM/YYYY'" [term]="service.searchTerm"></ngb-highlight>
+                            <ngb-highlight [result]="table.CLIENTE_PROVEEDOR" [term]="service.searchTerm"></ngb-highlight>
                         </td>
                         <td class="txcenter">
-                            <ngb-highlight [result]="table.Transaccion" [term]="service.searchTerm"></ngb-highlight>
+                            <ngb-highlight [result]="table.FECHA_MOV" [term]="service.searchTerm"></ngb-highlight>
                         </td>
                         <td class="txcenter">
-                          <ngb-highlight [result]="table.Tipo" [term]="service.searchTerm"></ngb-highlight>
+                          <ngb-highlight [result]="table.TIPO" [term]="service.searchTerm"></ngb-highlight>
                       </td>
                         <td class="txcenter">
-                            <ngb-highlight [result]="table.Codigo" [term]="service.searchTerm"></ngb-highlight>
+                            <ngb-highlight [result]="table.CODIGO" [term]="service.searchTerm"></ngb-highlight>
                         </td>
                         <td class="txcenter">
-                            <ngb-highlight [result]="table.Producto" [term]="service.searchTerm"></ngb-highlight>
+                            <ngb-highlight [result]="table.DESCRIPCION" [term]="service.searchTerm"></ngb-highlight>
                         </td>
                         <td class="txcenter">
-                            <ngb-highlight [result]="table.Cantidad" [term]="service.searchTerm"></ngb-highlight>
+                            <ngb-highlight [result]="table.CANT" [term]="service.searchTerm"></ngb-highlight>
                         </td>
                         <td class="txcenter">
-                            <ngb-highlight [result]="table.Precio_Costo" [term]="service.searchTerm"></ngb-highlight>
+                            <ngb-highlight [result]="table.PRECIO_COSTO" [term]="service.searchTerm"></ngb-highlight>
                         </td>
                         <td class="txcenter">
-                            <ngb-highlight [result]="table.Precio_Venta" [term]="service.searchTerm"></ngb-highlight>
+                            <ngb-highlight [result]="table.PRECIO_VENTA" [term]="service.searchTerm"></ngb-highlight>
                         </td>
-                        <td class="txcenter">
-                          <ngb-highlight [result]="table.Almacen" [term]="service.searchTerm"></ngb-highlight>
-                      </td>
+                         <td class="txcenter">
+                            <ngb-highlight [result]="table.USUARIO" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
                     </tr>
                   </tbody>
                 </table>

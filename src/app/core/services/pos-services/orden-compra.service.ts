@@ -65,7 +65,7 @@ export class OrdenCompraService{
 		return this._http.get(this.url+'orcp_showfh/'+fi+'/'+ff, {headers: headers});
 	} 
 	
-	// Obtener todas las cotizaciones de Compras
+	// Obtener todas las ordenes de Compras
 	getOrdenCompras(ids): Observable<any>{
 		let headers = new HttpHeaders().set('Content-Type', 'application/json');
 

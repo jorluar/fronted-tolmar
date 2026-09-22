@@ -41,13 +41,12 @@ function sort(tables: HentregaProducto[], column: string, direction: string): He
  * @param term Search the value
  */
 function matches(tables: HentregaProducto, term: string, pipe: PipeTransform) {
-    return pipe.transform(tables.ID).includes(term)
-        || tables.NO_FACTURA.toLowerCase().includes(term)
-        || tables.FECHA.toLowerCase().includes(term)
+    return  pipe.transform(tables.ID).includes(term)
+        || pipe.transform(tables.idep).includes(term)
+        || tables.FECHA_ENTREGA.toLowerCase().includes(term)
         || tables.CLIENTE.toLowerCase().includes(term)
-        || tables.TIPO_VENTA.toLowerCase().includes(term)
-        || tables.MOTORISTA.toLowerCase().includes(term) 
-        || tables.VEHICULO.toLowerCase().includes(term)
+        || tables.MOTORISTA.toLowerCase().includes(term)
+        || tables.VEHICULO.toLowerCase().includes(term) 
 }
 
 @Injectable({

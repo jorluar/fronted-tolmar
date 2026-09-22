@@ -121,7 +121,7 @@
                     <div class="col-md-3">
                         <div class="mb-3">
                             <label for="preventa">Precio de Venta</label>
-                            <input type="number" class="form-control" formControlName="fcpr_precio_venta" [ngClass]="{'is-invalid': submit && form.fcpr_precio_venta.errors}" id="preventa" min="0" (change)="chpventa()">
+                            <input type="number" class="form-control" formControlName="fcpr_precio_venta" [ngClass]="{'is-invalid': submit && form.fcpr_precio_venta.errors}" id="preventa" min="0" (change)="chpventa()"> 
                             <div *ngIf="submit && form.fcpr_precio_venta.errors" class="invalid-feedback">
                                 <span *ngIf="form.fcpr_precio_venta.errors.required">Escriba un precio de venta</span>
                                 <span *ngIf="form.fcpr_precio_venta.errors.min">Escriba un precio de venta mayor a cero</span>
@@ -145,7 +145,7 @@
                                 <span *ngIf="form.fcun_id.errors.required">Seleccione una unidad de medida!</span>
                             </div>
                         </div>
-                        <small class="alert alert-warning" *ngIf="dvuni">Seleccione unidad o libra!</small>
+                        <small class="alert alert-warning" *ngIf="dvuni">Seleccione unidad, libra o rollo!</small>
                     </div>
                     <div class="col-md-2">
                         <div class="mb-3" style="text-align: center"> 
@@ -360,12 +360,12 @@
                             <th class="txcenter" sortable="categoria" (sort)="onSort($event)">Categoría</th>
                             <th class="txcenter" sortable="fcpr_stock" (sort)="onSort($event)">Stock</th>
                             <th class="txcenter" sortable="fcpr_cod_barra" (sort)="onSort($event)">Cod. Barra</th>
-                            <th class="txcenter" sortable="fcpr_desc_linea" (sort)="onSort($event)">Reb./Desc.</th>       
+                            <th class="txcenter" sortable="fcpr_desc_linea" (sort)="onSort($event)">Reb./Desc.</th>     
                             <th class="txcenter" *ngIf="vwcosto">Acción</th>
                         </tr>
                     </thead>
-                    <tbody *ngFor="let table of tables$ | async;let i=index">
-                        <tr *ngIf="idsucursal==1 && table.min1 =='Si'" class="table-danger">
+                    <tbody *ngFor="let table of tables$ | async;let i=index">  
+                        <tr *ngIf="table.min1 =='Si'" class="table-danger">
                             <td class="txcenter">
                                 <ngb-highlight [result]="table.fcpr_codigo" [term]="service.searchTerm"></ngb-highlight>
                             </td>
@@ -400,7 +400,7 @@
                                 <button type="button" class="btn btn-warning" (click)="getDetProAlm(table.fcpr_id,table.fcpr_codigo, table.fcpr_nombre); mdDetAlmcPro(mdDetAlmacen)" data-toggle="tooltip" title="Detalle"><i class="mdi mdi-file-table-box-multiple"></i></button>
                             </td>
                         </tr>
-                        <tr *ngIf="idsucursal==1 && table.min1 =='No'">
+                        <tr *ngIf="table.min1 =='No'">
                             <td class="txcenter">
                                 <ngb-highlight [result]="table.fcpr_codigo" [term]="service.searchTerm"></ngb-highlight>
                             </td>
@@ -435,7 +435,7 @@
                                 <button type="button" class="btn btn-warning" (click)="getDetProAlm(table.fcpr_id,table.fcpr_codigo, table.fcpr_nombre); mdDetAlmcPro(mdDetAlmacen)" data-toggle="tooltip" title="Detalle"><i class="mdi mdi-file-table-box-multiple"></i></button>
                             </td>
                         </tr>
-                        <tr *ngIf="idsucursal==2 && table.min2 =='Si'" class="table-danger">
+                        <!--<tr *ngIf="idsucursal==2 && table.min2 =='Si'" class="table-danger">
                             <td class="txcenter">
                                 <ngb-highlight [result]="table.fcpr_codigo" [term]="service.searchTerm"></ngb-highlight>
                             </td>
@@ -504,7 +504,7 @@
                                 <button type="button" class="btn btn-info mrgrh" (click)="editProduct(table)" data-toggle="tooltip" title="Editar"><i class="mdi mdi-file-document-edit"></i></button>
                                 <button type="button" class="btn btn-warning" (click)="getDetProAlm(table.fcpr_id,table.fcpr_codigo, table.fcpr_nombre); mdDetAlmcPro(mdDetAlmacen)" data-toggle="tooltip" title="Detalle"><i class="mdi mdi-file-table-box-multiple"></i></button>
                             </td>
-                        </tr>
+                        </tr>-->
                     </tbody>
                     </table>
                 </div>

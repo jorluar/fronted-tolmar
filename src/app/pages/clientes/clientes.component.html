@@ -65,7 +65,7 @@
                     <div class="mb-3">
                         <label for="fccl_rtn">RTN</label>
                         <input type="text" class="form-control" id="fccl_rtn" formControlName="fccl_rtn"
-                        onKeyPress="if(this.value.length==13) return false;">
+                        onKeyPress="if(this.value.length===25) return false;">
                     </div>
                     <div class="mb-3" *ngIf="dvrtn">
                       <small class="alert alert-danger">

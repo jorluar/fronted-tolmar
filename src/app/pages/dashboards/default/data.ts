@@ -23,7 +23,7 @@ const BarCharSales: ChartType = {
         enabled: false
     },
     series: [{
-        name: 'Tota Ventas: ',
+        name: 'Total Ventas: ',
         data: [44, 55, 41, 67, 22, 43, 36]
     }],
     xaxis: {

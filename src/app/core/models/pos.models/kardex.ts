@@ -1,13 +1,15 @@
 export interface Kardex{
-	Transaccion: string;
-	Tipo: string;
-	Fecha: string;
-	Cantidad: Number;
-	Precio_costo: Number;
-	Precio_venta: Number;
-	Codigo: string,
-	Producto: string,
-	Almacen: string
+	NO: number;
+	N_FACTURA: string;
+	CLIENTE_PROVEEDOR: string;
+	FECHA_MOV: string;
+	TIPO: string;
+	CODIGO: string;
+	DESCRIPCION: string,
+	CANT: number,
+	PRECIO_COSTO: number;
+	PRECIO_VENTA: number;
+	USUARIO: string
 }
 
 // Search Data 

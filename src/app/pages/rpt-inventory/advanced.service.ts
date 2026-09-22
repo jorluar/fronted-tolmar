@@ -1,6 +1,6 @@
 import { Injectable, PipeTransform } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, of, Subject } from 'rxjs'; 
 import { debounceTime, delay, switchMap, tap } from 'rxjs/operators';
 import { RptInventario, SearchResult } from '../../core/models/pos.models/rpt-inventario';
 import { SortDirection } from '../../shared/directive/advanced-sortable.directive'; 
@@ -43,17 +43,17 @@ function sort(tables: RptInventario[], column: string, direction: string): RptIn
 function matches(tables: RptInventario, term: string, pipe: PipeTransform) {
     return pipe.transform(tables.ID).includes(term) 
         || tables.CODIGO.toLowerCase().includes(term)
-        || tables.PRODUCTO.toLowerCase().includes(term)
+        || tables.DESCRIPCION.toLowerCase().includes(term)
         || tables.CATEGORIA.toLowerCase().includes(term)
         || tables.DIVISION.toLowerCase().includes(term)
-        || pipe.transform(tables.CANTIDAD).includes(term) 
+        || pipe.transform(tables.STOCK_GENERAL).includes(term) 
+        || pipe.transform(tables.CANT_ALMACEN).includes(term)
         || tables.ALMACEN.toLowerCase().includes(term)
-        || pipe.transform(tables.STOCK_GENERAL).includes(term)
         || pipe.transform(tables.CANT_MINIMA).includes(term)
         || pipe.transform(tables.PRECIO_COSTO).includes(term)
         || pipe.transform(tables.PRECIO_VENTA).includes(term)
-        || pipe.transform(tables.MONTO_DESC).includes(term)
-        || tables.PORC_DESC.toLowerCase().includes(term)
+        || tables.ULTIMA_COMPRA.toLowerCase().includes(term)
+        || tables.ULTIMA_VENTA.toLowerCase().includes(term)
         || tables.ESTADO.toLowerCase().includes(term)
 }
 
@@ -161,10 +161,10 @@ export class AdvancedService {
         const { sortColumn, sortDirection, pageSize, page, searchTerm } = this._state;
         // 1. sort
         let tables = sort(this.rptInvData, sortColumn, sortDirection);
+        let vsearchTerm = searchTerm.toLowerCase();
 
-        console.log('buscar: ' + searchTerm)
         // 2. filter
-        tables = tables.filter(table => matches(table, searchTerm, this.pipe));
+        tables = tables.filter(table => matches(table, vsearchTerm, this.pipe));
         const total = tables.length;
 
         // 3. paginate

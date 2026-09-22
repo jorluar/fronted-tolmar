@@ -52,7 +52,7 @@
                                                         <option value="completa">Devolución Completa</option>
                                                         <option value="parcial">Devolución Parcial</option>
                                                     </select>
-                                                </div>
+                                                </div> 
                                             </div>
                                         </div>
                                         <div class="col-md-2" *ngIf="deVenta">
@@ -82,10 +82,8 @@
                                                     <th class="txcenter">Codigo</th>
                                                     <th class="txcenter">Producto</th>      
                                                     <th class="txcenter">Cantidad</th>
-                                                    <th class="txcenter">Prec. Vta.</th>
-                                                    <th class="txcenter">% Desc.</th>
-                                                    <th class="txcenter">Tot. Desc.</th>
-                                                    <th class="txcenter">Prec. Final</th>
+                                                     <th class="txcenter">Precio</th>
+                                                    <th class="txcenter">Descuento</th>
                                                     <th class="txcenter">Importe</th>
                                                     <th class="txcenter">Almacén</th>
                                                     <th class="txcenter" *ngIf="dvParcial">Acción</th>
@@ -102,17 +100,11 @@
                                                     <td class="txcenter">
                                                         <ngb-highlight [result]="prod.cantidad"></ngb-highlight>
                                                     </td>
-                                                    <td class="txcenter">
-                                                        <ngb-highlight [result]="prod.preciovta | currency: 'L. '"></ngb-highlight>
-                                                    </td>
-                                                    <td class="txcenter">
-                                                        <ngb-highlight [result]="prod.pdesc +' %'"></ngb-highlight>
+                                                     <td class="txcenter">
+                                                        <ngb-highlight [result]="prod.precio | currency: 'L. '"></ngb-highlight>
                                                     </td>
                                                     <td class="txcenter">
                                                         <ngb-highlight [result]="prod.vdescln | currency: 'L. '"></ngb-highlight>
-                                                    </td>
-                                                    <td class="txcenter">
-                                                        <ngb-highlight [result]="prod.precio | currency: 'L. '"></ngb-highlight>
                                                     </td>
                                                     <td class="txcenter">
                                                         <ngb-highlight [result]="prod.importe | currency: 'L. '"></ngb-highlight>
@@ -121,10 +113,10 @@
                                                         <ngb-highlight [result]="prod.almacen"></ngb-highlight>
                                                     </td>
                                                     <td class="txcenter" *ngIf="dvParcial && prod.devprod === 'No'">
-                                                        <button type="button" class="btn btn-warning" (click)="devProduct(i, prod.id)"><i class="mdi mdi-delete align-items-center"></i> Devolver</button>
+                                                        <button type="button" class="btn btn-warning" (click)="devProduct(i, prod.id, mdCantVta)"><i class="mdi mdi-delete align-items-center"></i> Devolver</button>
                                                     </td>
                                                     <td class="txcenter" *ngIf="dvParcial && prod.devprod === 'Si'">
-                                                        <span class="text-info">Devuelto</span>
+                                                        <span class="text-info">Devuelto</span> 
                                                     </td>
                                                 </tr>
                                             </tbody>
@@ -341,4 +333,35 @@
         </div>
     </div>
 </div>
- 
+<!-- Modal de para establecer cantidad de producto que se devuelve-->
+<ng-template #mdCantVta let-modal>
+    <div class="modal-header bg-info">
+      <h5 class="modal-title mt-0"><i class="mdi mdi-point-of-sale"></i> >>. Establecer cantidad a devolver << </h5>
+      <button type="button" class="btn-close" (click)="modal.dismiss('Cross click')" aria-hidden="true"></button>
+    </div>
+    <div class="modal-body">
+        <div class="card">
+            <div class="card-body">
+                <form class="needs-validation" [formGroup]="edCantFrGr" (submit)="devProducto()">
+                    <div class="row m-t-10">
+                        <div class="col-md-5">
+                            <div class="mb-3">
+                                <label for="cantidad">Cantidad a devolver:</label>
+                                <input type="number" class="form-control" formControlName="cantidad" [ngClass]="{'is-invalid': vcantdev && formed.cantidad.errors}" id="cantidad" min="0">
+                                <div *ngIf="vcantdev && formed.cantidad.errors" class="invalid-feedback">
+                                    <span *ngIf="formed.cantidad.errors.required">Escriba un cantidad > 0!</span>
+                                    <span *ngIf="formed.cantidad.errors.min">Escriba una cantidad > 0!</span>
+                                </div>
+                                <small *ngIf="vcantmay" class="alert-danger">Cantidad ingresada supera lo facturado!</small>
+                            </div>
+                        </div>
+                        <div class="col-md-7 padtop">
+                            <button class="btn btn-success btn-rounded mrh" type="submit"><i class="mdi mdi-file-refresh"></i> Confirmar</button>
+                            <button class="btn btn-secondary btn-rounded" type="button" (click)="rsFrmct()"><i class="mdi mdi-backup-restore"></i> Cancelar</button>
+                        </div>
+                    </div>
+              </form> 
+            </div>
+        </div>
+    </div>
+</ng-template>

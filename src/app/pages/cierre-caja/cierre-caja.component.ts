@@ -117,6 +117,7 @@ export class CierreCajaComponent implements OnInit {
       ttransf: [0],
       tcheque: [0],
       tcaja: [0],
+      idcajaini: [0],
       fcus_id: [''],
       tovta: [0],
       toefec: [0],
@@ -151,7 +152,9 @@ export class CierreCajaComponent implements OnInit {
         if(response.status == 'Success'){
           if(response.type == 'Ok'){
             let vtotal = parseFloat(response.total);
+            let vidcajaini = parseInt(response.idcaja);
             this.form.tcaja.setValue(vtotal.toFixed(2))
+            this.form.idcajaini.setValue(vidcajaini)
           }
         }
       });

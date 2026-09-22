@@ -100,13 +100,14 @@
                             <div class="mb-3">
                                 <label for="rebaja">Rebaja</label>
                                 <input type="number" class="form-control" formControlName="rebaja" id="rebaja" readonly>
+                                <button class="btn btn-dark w-xs mrgtop3 flr" (click)="aplicaReb()" type="button" *ngIf="btnrebaja"><i class="mdi mdi-point-of-sale"></i> Aplicar Rebaja</button>
                             </div>
                         </div>
                         <div class="col-md-2" *ngIf="dvrebaja">
                             <div class="mb-3">
                                 <label for="preciof">Precio Final</label>
                                 <input type="number" class="form-control" formControlName="preciof" id="preciof" readonly>
-                                <button class="btn btn-warning w-xs mrgtop3 flr" (click)="pventaModal(mdPrecventa)" type="button"><i class="mdi mdi-point-of-sale"></i> Editar</button>
+                                <button class="btn btn-warning w-xs mrgtop3 flr" (click)="pventaModal(mdPrecventa)" type="button" *ngIf="btnedprec"><i class="mdi mdi-point-of-sale"></i> Editar</button>
                             </div>
                         </div>
                     </div>
@@ -117,7 +118,9 @@
                             </div>
                         </div>
                         <div class="col-md-1"></div>
-                        <div class="col-md-3"></div>
+                        <div class="col-md-3 mrgtop">
+                            <span class="alert alert-warning text-dark" *ngIf="precmenor">Precio de venta menor que el costo</span>
+                        </div>
                         <div class="col-md-3 button-items">
                             <button class="btn btn-success btn-rounded btnadp" (click)="addProduct()" type="button"><i class="fas fa-save"></i> Agregar Producto</button>
                         </div>

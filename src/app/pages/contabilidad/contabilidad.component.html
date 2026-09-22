@@ -1,0 +1,182 @@
+
+<div class="container-fluid">
+
+    <!-- start page title -->
+    <div class="bg-soft bg-info pdg">
+      <app-page-title title=" >> MANTENIMIENTO DE INGRESOS Y GASTOS <<" [breadcrumbItems]="breadCrumbItems"></app-page-title>
+    </div>
+    <!-- end page title -->  
+    <div class="row">
+      <div class="card">
+          <div class="card-body mb-30">
+            <h4 class="card-title"><i class="mdi mdi-book-edit"></i> ::. Complete los siguientes datos para registrar ingresos y gastos .:: <i class="mdi mdi-book-edit"></i></h4>
+            <hr/>
+            <form class="needs-validation" (ngSubmit)="SubmitIngGas()" [formGroup]="ingastFrGr">
+                <div class="row m-t-20">
+                    <div class="col-md-2">
+                        <div class="mb-3">
+                            <label for="fces_fecha">Fecha:</label>
+                            <input type="date" class="form-control" id="fces_fecha" formControlName="fces_fecha"
+                                [ngClass]="{'is-invalid': submit && form.fces_fecha.errors}">
+                            <div *ngIf="submit && form.fces_fecha.errors" class="invalid-feedback">
+                                <span *ngIf="form.fces_fecha.errors.required">Seleccione una fecha!</span>
+                            </div>
+                        </div>
+                    </div>
+                     <div class="col-md-2">
+                        <div class="mb-3">
+                            <label for="fces_tipo">Tipo:</label>
+                            <div class="col-md-10">
+                                <select class="form-select" formControlName="fces_tipo">
+                                    <option value="Gasto">Gasto</option>
+                                    <option value="Ingreso">Ingreso</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="fcem_id">Responsable:</label>
+                            <ng-select 
+                            [items]="selectEmp"
+                            bindLabel="nombre" 
+                            bindValue="id" 
+                            formControlName="fcem_id"
+                            [virtualScroll]="true"
+                            [ngClass]="{'is-invalid': submit && form.fcem_id.errors}"
+                            ></ng-select>
+                            <div *ngIf="submit && form.fcem_id.errors" class="invalid-feedback">
+                                <span *ngIf="form.fcem_id.errors.required">Seleccione una Responsable!</span>
+                            </div>
+                        </div>
+                    </div>
+                   <div class="col-md-5">
+                      <div class="mb-3">
+                          <label for="fces_descripcion">Descripción</label>
+                          <textarea class="form-control" id="fces_descripcion" rows="3" formControlName="fces_descripcion"
+                              [ngClass]="{'is-invalid': submit && form.fces_descripcion.errors}"></textarea>
+                          <div *ngIf="submit && form.fces_descripcion.errors" class="invalid-feedback">
+                              <span *ngIf="form.fces_descripcion.errors.required">Escriba una breve Descripción!</span>
+                          </div>
+                      </div>
+                  </div>
+                </div>
+                <div class="row m-t-20">
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="fces_no_factura">No. Documento:</label>
+                            <input type="text" class="form-control" id="fces_no_factura" formControlName="fces_no_factura" maxlength="50">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="fces_proveedor">Proveedor:</label>
+                            <input type="text" class="form-control" id="fces_proveedor" formControlName="fces_proveedor" maxlength="200">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="fces_monto">Monto:</label>
+                            <input type="number" class="form-control" id="fces_monto" formControlName="fces_monto" min="0">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="button-items" style="margin-top: 25px">
+                            <button class="btn btn-primary btn-rounded" type="submit"><i class="fas fa-save"></i> {{txsubmit}}</button>
+                            <button class="btn btn-secondary btn-rounded m-l-10" type="button" (click)="ngOnInit()"><i class="mdi mdi-backup-restore"></i> Limpiar formulario</button>
+                        </div>
+                    </div> 
+                </div>
+            </form> 
+          </div>
+      </div>
+    </div>
+    <div class="row">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-body">
+              <h3 class="card-title"><i class="mdi mdi-cash-refund"></i> ::. Lista de Entradas/Salidas de efectivo registradas .:: <i class="mdi mdi-cash-refund"></i></h3>
+              <hr/>
+              <div class="row mb-md-2">
+                <div class="col-sm-12 col-md-6">
+                  <div class="dataTables_length" id="tickets-table_length">
+                    <label
+                      class="d-inline-flex align-items-center">Mostrando
+                      <select name="tickets-table_length" aria-controls="tickets-table" name="pageSize"
+                        [(ngModel)]="service.pageSize" class="form-control form-control-sm mx-2">
+                        <option [ngValue]="10">10</option>
+                        <option [ngValue]="25">25</option>
+                        <option [ngValue]="50">50</option>
+                        <option [ngValue]="100">100</option>
+                      </select> Entradas</label></div>
+                </div>
+                <!-- Search -->
+                <div class="col-sm-12 col-md-6">
+                  <div id="tickets-table_filter" class="dataTables_filter text-md-end"><label
+                      class="d-inline-flex align-items-center">Buscar:
+                      <input type="text" name="searchTerm" class="form-control form-control-sm ms-2"
+                        aria-controls="tickets-table" [(ngModel)]="service.searchTerm"></label></div>
+                </div>
+                <!-- End search -->
+              </div>
+              <!-- Table -->
+              <div class="table-responsive">
+                <table id="basic-datatable" class="table table-bordered dt-responsive nowrap datatables no-footer dtr-inline">
+                  <thead>
+                    <tr class="btn-dark">
+                        <th class="txcenter" sortable="Fecha" (sort)="onSort($event)">Fecha</th>
+                        <th class="txcenter" sortable="Tipo" (sort)="onSort($event)">Tipo</th>
+                        <th class="txcenter" sortable="Descripción" (sort)="onSort($event)">Descripción</th>
+                        <th class="txcenter" sortable="Monto" (sort)="onSort($event)">Monto</th>        
+                        <th class="txcenter" sortable="Responsable" (sort)="onSort($event)">Responsable</th>
+                        <th class="txcenter">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody *ngFor="let table of tables$ | async;let i=index">
+                    <tr>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.fces_fecha  | date: 'dd/MM/YYYY'" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.fces_tipo" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.fces_descripcion" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.fces_monto | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.empleado" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                          <button type="button" class="btn btn-info" (click)="editInGas(table)"><i class="mdi mdi-circle-edit-outline"></i> Editar</button>
+                          <button type="button" class="btn btn-danger mrh" (click)="printCopy(table.fces_id)"><i class="mdi mdi-printer-pos"></i> Imprimir</button>
+                        </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <!-- End table -->
+              <div class="row justify-content-md-between align-items-md-center mt-2">
+                <div class="col-sm-12 col-md-5">
+                  <div class="dataTables_info mb-2" id="tickets-table_info" role="status" aria-live="polite">Mostrando
+                    {{service.startIndex}} al
+                    {{service.endIndex}} de {{service.totalRecords}}
+                    entradas
+                  </div>
+                </div>
+                <!-- Pagination -->
+                <div class="col-sm-12 col-md-5">
+                  <div class="text-md-right float-md-end pagination-rounded">
+                    <ngb-pagination [collectionSize]="total$ | async" [(page)]="service.page" [pageSize]="service.pageSize">
+                    </ngb-pagination>
+                  </div>
+                </div>
+                <!-- End Pagination -->
+              </div>
+            </div>
+          </div>
+        </div>
+    </div>
+  </div>

@@ -359,11 +359,11 @@
             </div>
         </div>
     </div>
-    <div class="row" *ngIf="dvcierre">
+    <!-- <div class="row" *ngIf="dvcierre">
         <div class="col-12">
           <div class="card">
             <div class="card-body">
-              <h3 class="card-title"><i class="mdi mdi-shopping-search"></i> ::. Lista de Cierres de facturas de venta.::<i class="mdi mdi-shopping-search"></i></h3>
+              <h3 class="card-title"><i class="mdi mdi-shopping-search"></i> ::. Listado de Cierres de facturas de venta.::<i class="mdi mdi-shopping-search"></i></h3>
               <hr/>
               <div class="row mb-md-2">
                 <div class="col-sm-12 col-md-6">
@@ -378,16 +378,13 @@
                         <option [ngValue]="100">100</option>
                       </select> Entradas</label></div>
                 </div>
-                <!-- Search -->
                 <div class="col-sm-12 col-md-6">
                   <div id="tickets-table_filter" class="dataTables_filter text-md-end"><label
                       class="d-inline-flex align-items-center">Buscar:
                       <input type="text" name="searchTerm" class="form-control form-control-sm ms-2"
                         aria-controls="tickets-table" [(ngModel)]="service.searchTerm"></label></div>
                 </div>
-                <!-- End search -->
               </div>
-              <!-- Table -->
               <div class="table-responsive">
                 <table id="basic-datatable" class="table table-bordered dt-responsive nowrap datatables no-footer dtr-inline">
                   <thead>
@@ -440,7 +437,6 @@
                   </tbody>
                 </table>
               </div>
-              <!-- End table -->
               <div class="row justify-content-md-between align-items-md-center mt-2">
                 <div class="col-sm-12 col-md-5">
                   <div class="dataTables_info mb-2" id="tickets-table_info" role="status" aria-live="polite">Mostrando
@@ -449,14 +445,12 @@
                     entradas
                   </div>
                 </div>
-                <!-- Pagination -->
                 <div class="col-sm-12 col-md-5">
                   <div class="text-md-right float-md-end pagination-rounded">
                     <ngb-pagination [collectionSize]="total$ | async" [(page)]="service.page" [pageSize]="service.pageSize">
                     </ngb-pagination>
                   </div>
                 </div>
-                <!-- End Pagination -->
               </div>
             </div>
           </div>
@@ -507,7 +501,7 @@
               <hr>
           </form>
       </div>
-    </div>
+    </div>-->
 </div>
 
 <!-- Modal de detalle de factura de venta -->

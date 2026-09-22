@@ -4,7 +4,7 @@
     <div class="bg-soft bg-info pdg">
       <app-page-title title=" >> REPORTE DE VENTAS <<" [breadcrumbItems]="breadCrumbItems"></app-page-title>
     </div>
-    <!-- end page title -->  
+    <!-- end page title -->   
     <div class="row">
         <div class="col-12">
             <div class="card">
@@ -30,6 +30,12 @@
                                         <span *ngIf="form.fechaf.errors.required">Seleccione la fecha final!</span>
                                     </div>
                                 </div>
+                            </div>
+                            <div class="col-md-4">
+                                <span class="alert alert-warning" *ngIf="msjdtvta">>> No se encontraron registros con los parametros seleccionados <<</span>
+                            </div>
+                            <div class="col-md-2">
+                                <button class="btn btn-success" (click)="getVentasDet()"><i class="mdi mdi-file-excel"></i> Ventas Detallado</button>
                             </div>
                         </div>
                         <div class="row">
@@ -254,7 +260,7 @@
                         </td>
                         <td class="txcenter">
                           <button type="button" class="btn btn-warning" (click)="detVta(table.idv); largeModal(table, largeDataModal)"><i class="mdi mdi-ballot"></i> Detalle</button>
-                          <button type="button" class="btn btn-danger mrgl" (click)="vtaPdf(table.idv)"><i class="mdi mdi-printer-pos"></i> PDF</button>
+                          <button type="button" class="btn btn-danger mrgl" (click)="vtaPdf(table.idv)"><i class="mdi mdi-printer-pos"></i> PDF</button> 
                         </td>
                     </tr>
                   </tbody>

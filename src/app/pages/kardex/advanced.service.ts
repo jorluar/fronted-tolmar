@@ -41,15 +41,17 @@ function sort(tables: Kardex[], column: string, direction: string): Kardex[] {
  * @param term Search the value
  */
 function matches(tables: Kardex, term: string, pipe: PipeTransform) {
-    return tables.Transaccion.toLowerCase().includes(term)
-        || tables.Tipo.toLowerCase().includes(term)
-        || tables.Fecha.toLowerCase().includes(term)
-        || pipe.transform(tables.Cantidad).includes(term)
-        || pipe.transform(tables.Precio_costo).includes(term) 
-        || pipe.transform(tables.Precio_venta).includes(term)
-        || tables.Codigo.toLowerCase().includes(term)
-        || tables.Producto.toLowerCase().includes(term)
-        || tables.Almacen.toLowerCase().includes(term)
+    return pipe.transform(tables.NO).includes(term)
+        || tables.N_FACTURA.toLowerCase().includes(term)
+        || tables.CLIENTE_PROVEEDOR.toLowerCase().includes(term)
+        || tables.FECHA_MOV.toLowerCase().includes(term)
+        || tables.TIPO.toLowerCase().includes(term)
+        || tables.CODIGO.toLowerCase().includes(term) 
+        || tables.DESCRIPCION.toLowerCase().includes(term)
+        || pipe.transform(tables.CANT).includes(term)
+        || pipe.transform(tables.PRECIO_COSTO).includes(term) 
+        || pipe.transform(tables.PRECIO_VENTA).includes(term)
+        || tables.USUARIO.toLowerCase().includes(term)
 }
 
 @Injectable({

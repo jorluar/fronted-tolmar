@@ -29,7 +29,7 @@ export class VentaService{
 		return this._http.post<any>(`${this.urltkp}ticketdv.php`,dataVta);
 	}
 
-	//--Registrar factura para ticket--//  
+	//--Registrar factura para ticket--//   
 	regTicket(venta): Observable<any>{
 		let json = JSON.stringify(venta);
 		let headers = new HttpHeaders().set('Content-Type','application/json');
@@ -356,7 +356,7 @@ export class VentaService{
 		return this._http.post(this.url+'vta_saventp', json, {headers: headers});
 	}
 
-	//--Obtener producto pendiente de entrega--/
+	//--Obtener producto pendiente de entrega--/ 
 	getEntregap(ids): Observable<any>{
 		let headers = new HttpHeaders().set('Content-Type','application/json');
 
@@ -389,4 +389,57 @@ export class VentaService{
 
 		return this._http.get(this.url+'vta_showveh', {headers: headers});
 	}
+
+	//--Reporte de cierre de caja--//   
+	rptCierreCaja(cierre): Observable<any>{
+		let json = JSON.stringify(cierre);
+		let headers = new HttpHeaders().set('Content-Type','application/json');
+
+		return this._http.post(this.url+'vta_rptcaja', json, {headers: headers});
+	}
+
+	//--Consultar detalle de entrega de productos por numero de factura de venta	
+	detEntregPro(iden:number, idv:number): Observable<any>{
+		let headers = new HttpHeaders().set('Content-Type','application/json');
+
+		return this._http.get(this.url+'vta_detEntp/'+iden+'/'+idv, {headers: headers}); 
+	} 
+	setDetVta(fentreg): Observable<any>{
+		let json = JSON.stringify(fentreg);
+		let headers = new HttpHeaders().set('Content-Type','application/json');
+
+		return this._http.post(this.url+'vta_setentrega', json, {headers: headers});
+	}
+
+	//--Actualizar detalle de venta para entrega
+	upDetVta(idvt:number): Observable<any>{
+		let headers = new HttpHeaders().set('Content-Type','application/json');
+
+		return this._http.get(this.url+'vta_updentp/'+idvt, {headers: headers}); 
+	} 
+	/** Consultar top 100 de venta de productos */
+	gettopvprods(fhi:string, fhf:string): Observable<any>{
+		let headers = new HttpHeaders().set('Content-Type','application/json');
+
+		return this._http.get(this.url+'vta_topvprod/'+fhi+'/'+fhf, {headers: headers});
+	}
+	//--Reporte de Venta por fecha 
+	getDetVtaDet(fhi:string, fhf:string): Observable<any>{
+		let headers = new HttpHeaders().set('Content-Type','application/json');
+
+		return this._http.get(this.url+'vta_vtadet/'+fhi+'/'+fhf, {headers: headers}); 
+	} 
+	//--Reporte acumulado de ventas por producto durante la semana 
+	getAcumVtap(fhi:string, fhf:string): Observable<any>{
+		let headers = new HttpHeaders().set('Content-Type','application/json');
+
+		return this._http.get(this.url+'vta_acumvprod/'+fhi+'/'+fhf, {headers: headers}); 
+	} 
+	//--Reporte acumulado de ventas por producto durante la semana 
+	getVtaUtilidad(vtaUtil): Observable<any>{
+		let json = JSON.stringify(vtaUtil);
+		let headers = new HttpHeaders().set('Content-Type','application/json');
+
+		return this._http.post(this.url+'vta_rptvtautil', json, {headers: headers}); 
+	} 
 }

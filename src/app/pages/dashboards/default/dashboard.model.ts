@@ -10,6 +10,8 @@ export interface ChartType {
     xaxis?: any;
     stroke?: any;
     labels?: any;
+    markers?: any;
+    tooltip?: any;
 }
 
 

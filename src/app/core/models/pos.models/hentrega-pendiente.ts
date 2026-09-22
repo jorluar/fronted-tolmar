@@ -1,9 +1,8 @@
 export interface HentregaProducto{
-	ID:number;
-	NO_FACTURA: string;
-	FECHA: string;
+	ID: number;
+	idep: number;
+	FECHA_ENTREGA: string;
 	CLIENTE: string
-	TIPO_VENTA: string;
 	MOTORISTA: string;
 	VEHICULO: string
 }

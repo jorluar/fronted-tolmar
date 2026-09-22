@@ -83,7 +83,7 @@ export class KardexComponent implements OnInit {
 
   /** Exportar a excel */
   exportToExcel(): void {
-    this.excelService.generateExcel(this.arrProducts, 'Reporte_de_Kardex_de_Productos');
+    this.excelService.generateExcel(this.kardexData, 'Reporte_de_Kardex_de_Productos');
   }
 
   /**chance filtro */
@@ -108,7 +108,7 @@ export class KardexComponent implements OnInit {
         console.log(error);
       });
   }
-  /** Listar todas las transacciones registradas de entradas/salidas de productos */
+  /** Listar todas las transacciones registradas de entradas/salidas de productos */ 
   getKardex(){
     this.submit=true; this.consKdx=false;
     if (this.kardexFrGr.invalid) {
@@ -129,7 +129,7 @@ export class KardexComponent implements OnInit {
       this.selectPr.map((datap)=>{
         let idp = datap.id;
         if(idp == idpro){
-          this.nproducto = datap.nombre;
+          this.nproducto = datap.nombre; 
           return;
         }
       });
@@ -140,6 +140,7 @@ export class KardexComponent implements OnInit {
             let arrProducts=[]; this.arrProducts=[];
             if(response.type == 'Ok'){
               this.kardexData = response.product; 
+              //console.log('response: ' + JSON.stringify(response.product))
               arrProducts = response.product;
               this.consKdx=true; this.emptyRpt=false;
               this.tableData = this.kardexData;

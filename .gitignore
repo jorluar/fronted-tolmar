@@ -9,6 +9,8 @@
 
 # dependencies
 /node_modules
+/node_modules1
+/distok
 /.angular
 /package-backup.json
 
