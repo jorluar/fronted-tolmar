@@ -55,7 +55,7 @@ export class AlmacenService{
 	getAlmacenesl(ids): Observable<any>{
 		let headers = new HttpHeaders().set('Content-Type', 'application/json');
 
-		return this._http.get(this.url+'alm_showsl/'+ids, {headers: headers});
+		return this._http.get(this.url+'alm_showsl', {headers: headers});
 	}
 
 	//--Consultar almacenes asignados a un Producto específico con stock mayor a cero

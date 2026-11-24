@@ -37,9 +37,9 @@ export class RptInventoryComponent implements OnInit {
   hideme: boolean[] = [];
   tables$: Observable<RptInventario[]>;
   total$: Observable<number>;
-  userPerm=[]; selectDv=[]; selectCt=[]; selectAm=[];
+  userPerm=[]; selectDv=[]; selectCt=[]; selectAm=[]; selectpk=[];
   vdivision:boolean; dvdivision:boolean; vcateg:boolean; dvcateg:boolean; valmac:boolean; dvalmac:boolean; emptyInventory:boolean;
-  tbInventory:boolean; idsucursal:number;
+  tbInventory:boolean; dvproduct:boolean; vproduct:boolean; idsucursal:number;
 
   constructor(
     public formBuilder: FormBuilder,
@@ -57,13 +57,14 @@ export class RptInventoryComponent implements OnInit {
     this.userPerm = this.userLocStr.permiso;
     if(this.token){
       //--Verificar si usuario logueado puede acceder al módulo actual--//
-      let idperm = this.userPerm.find(({ fcpe_numero }) => fcpe_numero === 50);
+      let idperm = this.userPerm.find(({ fcpe_numero }) => fcpe_numero === 51);
       if(idperm){
         this.idlogusr = this.userLocStr.usr[0].fcus_id;
         this.idsucursal = this.userLocStr.usr[0].sucursal;
         this.getDivisiones();
         this.getCategorias();
         this.getAlmacenes();
+        this.getProductos();
       }else{
         this._router.navigate(['/dashboard']);
       }
@@ -79,14 +80,16 @@ export class RptInventoryComponent implements OnInit {
     this.inventoryFrGr = this.formBuilder.group({
       division: ['All'],
       categoria: ['All'],
+      producto: ['All'],
       almacen: ['All'],
       fcds_id: [1],
       fcca_id: [1],
       fcal_id: [1],
+      fcpr_id: [1],
       idsuc: this.idsucursal
     });
-    this.emptyInventory=false; this.vdivision=false; this.vcateg=false; this.valmac=false; this.dvdivision=false; this.dvcateg=false;
-    this.dvalmac=false; this.tbInventory=false;
+    this.emptyInventory=false; this.vdivision=false; this.vcateg=false; this.valmac=false; this.dvdivision=false; this.dvcateg=false; this.vproduct=false;
+    this.dvalmac=false; this.tbInventory=false; this.dvproduct=false; this.selectDv=[];this.selectCt=[];this.selectAm=[];this.selectpk=[];
   }
 
   get form() {
@@ -127,6 +130,31 @@ export class RptInventoryComponent implements OnInit {
     }else {
       this.dvalmac = true;
     }
+  }
+  //--Change select producto--
+  chProdc(){
+    let vprod = this.form.producto.value;
+    if(vprod == 'All'){
+      this.dvproduct = false;
+      this.form.fcpr_id.setValue(0);
+    }else {
+      this.dvproduct = true;
+    }
+  }
+   /** Listar todos los productos que han tenido algun movimiento en sistema */
+  getProductos(){
+    this.selectpk = [];
+    this._productoService.getProductokx().subscribe(
+      response => {
+        if(response.status == 'Success'){
+          if(response.type == 'Ok'){
+            this.selectpk = response.product;
+          }
+        }
+      },
+      error => {
+        console.log(error);
+      });
   }
   /** Listar todas las divisiones registradas */
   getDivisiones(){
@@ -175,8 +203,11 @@ export class RptInventoryComponent implements OnInit {
     }else if(this.form.almacen.value == "Específico" && this.form.fcal_id.value == ''){
       this.valmac=true;
       return;
+    }else if(this.form.producto.value == "Específico" && this.form.fcpr_id.value == ''){
+      this.vproduct=true;
+      return;
     }else{
-      this.vdivision=false; this.vcateg=false; this.valmac=false;
+      this.vdivision=false; this.vcateg=false; this.valmac=false; this.vproduct=false;
       this._productoService.getInvProd(this.inventoryFrGr.value).subscribe(
         response => {
           if(response.status == 'Success'){

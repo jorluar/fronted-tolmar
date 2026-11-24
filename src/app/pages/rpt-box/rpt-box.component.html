@@ -1,1 +1,183 @@
-<p>rpt-box works!</p>
+<div class="container-fluid">
+
+    <!-- start page title -->
+    <div class="bg-soft bg-info pdg">
+      <app-page-title title=" >> REPORTE DE CIERRES DE CAJA <<" [breadcrumbItems]="breadCrumbItems"></app-page-title>
+    </div>
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form class="needs-validation" (ngSubmit)="rptCierre()" [formGroup]="frmcierre">
+                        <div class="row mrgt">
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="fechai">Fecha Inicio</label>
+                                    <input type="date" class="form-control" id="fechai" formControlName="fechai"
+                                        [ngClass]="{'is-invalid': submit && form.fechai.errors}">
+                                    <div *ngIf="submit && form.fechai.errors" class="invalid-feedback">
+                                        <span *ngIf="form.fechai.errors.required">Seleccione la fecha inicial!</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="fechaf">Fecha Final</label>
+                                    <input type="date" class="form-control" id="fechaf" formControlName="fechaf"
+                                        [ngClass]="{'is-invalid': submit && form.fechaf.errors}">
+                                    <div *ngIf="submit && form.fechaf.errors" class="invalid-feedback">
+                                        <span *ngIf="form.fechaf.errors.required">Seleccione la fecha final!</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="cajero">Cajero</label>
+                                    <div class="col-md-10">
+                                        <select class="form-select" formControlName="cajero" (change)="chCajero()">
+                                            <option value="All">Todos</option>
+                                            <option value="Específico">Específico</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-3" *ngIf="dvcajero">
+                                <div class="mb-3">
+                                    <label for="idcajero">Nombre de Cajero</label>
+                                    <ng-select 
+                                    [items]="selectCj"
+                                    bindLabel="nombre" 
+                                    bindValue="id" 
+                                    formControlName="idcajero"
+                                    [virtualScroll]="true"
+                                    [ngClass]="{'is-invalid': vcajero}"
+                                    ></ng-select>
+                                    <div *ngIf="vcajero" class="invalid-feedback">
+                                        <span>Seleccione un cajero!</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-9"></div>
+                            <div class="col-md-3">
+                                <div class="button-items btmt">
+                                    <button class="btn btn-primary btn-rounded" type="submit"><i class="mdi mdi-text-box-search"></i> Generar Reporte</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-12" *ngIf="Ndatatable">
+            <div class="col-md-6">
+                <span class="alert alert-warning">>> No se encontraron registros con los parametros seleccionados <<</span>
+            </div>
+        </div>
+    </div>
+    <div class="row" *ngIf="dvcierre">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-body">
+                <div class="row mrgbott">
+                    <div class="col-md-10">
+                        <h3 class="card-title"><i class="mdi mdi-printer-pos"></i> ::. Listado de Cierres de Facturas de Venta.::<i class="mdi mdi-printer-pos"></i></h3>
+                        <hr/>
+                    </div>
+                    <div class="col-md-2 btnrg">
+                        <button class="btn btn-success" (click)="exportToExcel()"><i class="mdi mdi-file-excel"></i> Exportar a Excel</button>
+                    </div>
+                </div>
+              <div class="row mb-md-2">
+                <div class="col-sm-12 col-md-6">
+                  <div class="dataTables_length" id="tickets-table_length">
+                    <label
+                      class="d-inline-flex align-items-center">Mostrando
+                      <select name="tickets-table_length" aria-controls="tickets-table" name="pageSize"
+                        [(ngModel)]="service.pageSize" class="form-control form-control-sm mx-2">
+                        <option [ngValue]="10">10</option>
+                        <option [ngValue]="25">25</option>
+                        <option [ngValue]="50">50</option>
+                        <option [ngValue]="100">100</option>
+                      </select> Entradas</label></div>
+                </div>
+                <div class="col-sm-12 col-md-6">
+                  <div id="tickets-table_filter" class="dataTables_filter text-md-end"><label
+                      class="d-inline-flex align-items-center">Buscar:
+                      <input type="text" name="searchTerm" class="form-control form-control-sm ms-2"
+                        aria-controls="tickets-table" [(ngModel)]="service.searchTerm"></label></div>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table id="basic-datatable" class="table table-bordered dt-responsive nowrap datatables no-footer dtr-inline">
+                  <thead>
+                    <tr class="btn-dark">
+                        <th class="txcenter" sortable="fecha" (sort)="onSort($event)">Fecha</th>
+                        <th class="txcenter" sortable="cajai" (sort)="onSort($event)">Caja Inicial</th>
+                        <th class="txcenter" sortable="total" (sort)="onSort($event)">Total Fact.</th>
+                        <th class="txcenter" sortable="contado" (sort)="onSort($event)">Tot. Contado</th>
+                        <th class="txcenter" sortable="credito" (sort)="onSort($event)">Tot. Crédito</th>
+                        <th class="txcenter" sortable="tdebito" (sort)="onSort($event)">Tot. Tarj. Deb.</th>
+                        <th class="txcenter" sortable="tcredito" (sort)="onSort($event)">Tot. Tarj. Cred.</th>
+                        <th class="txcenter" sortable="transf" (sort)="onSort($event)">Tot Transf.</th>
+                        <th class="txcenter" sortable="cheque" (sort)="onSort($event)">Tot Cheque</th>
+                        <th class="txcenter" sortable="usuario" (sort)="onSort($event)">Cajero</th>
+                    </tr>
+                  </thead>
+                  <tbody *ngFor="let table of tables$ | async">
+                    <tr>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.fecha | date: 'dd/MM/YYYY'" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.cajai | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.total | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.contado | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.credito | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.tdebito | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.tcredito | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.transf | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>    
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.cheque | currency: 'L. '" [term]="service.searchTerm"></ngb-highlight>    
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.usuario" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="row justify-content-md-between align-items-md-center mt-2">
+                <div class="col-sm-12 col-md-5">
+                  <div class="dataTables_info mb-2" id="tickets-table_info" role="status" aria-live="polite">Mostrando
+                    {{service.startIndex}} al
+                    {{service.endIndex}} de {{service.totalRecords}}
+                    entradas
+                  </div>
+                </div>
+                <div class="col-sm-12 col-md-5">
+                  <div class="text-md-right float-md-end pagination-rounded">
+                    <ngb-pagination [collectionSize]="total$ | async" [(page)]="service.page" [pageSize]="service.pageSize">
+                    </ngb-pagination>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+    </div>
+</div>

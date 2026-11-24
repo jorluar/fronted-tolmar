@@ -42,14 +42,15 @@ function sort(tables: AjusteProducto[], column: string, direction: string): Ajus
  * @param term Search the value
  */
 function matches(tables: AjusteProducto, term: string, pipe: PipeTransform) {
-    return pipe.transform(tables.fcaj_id).includes(term)
-        || tables.fcaj_fecha.toLowerCase().includes(term)
-        || tables.fcaj_tipo.toLowerCase().includes(term)
-        || tables.fcaj_justificacion.toLowerCase().includes(term)
-        || pipe.transform(tables.fcaj_cantidad).includes(term) 
-        || tables.codigo.toLowerCase().includes(term)
-        || tables.producto.toLowerCase().includes(term)
-        || tables.almacen.toLowerCase().includes(term)
+    return pipe.transform(tables.NO).includes(term)
+        || tables.FECHA.toLowerCase().includes(term)
+        || tables.TIPO.toLowerCase().includes(term)
+        || tables.JUSTIFICACION.toLowerCase().includes(term)
+        || pipe.transform(tables.CANTIDAD).includes(term) 
+        || tables.CODIGO.toLowerCase().includes(term)
+        || tables.DESCRIPCION.toLowerCase().includes(term)
+        || tables.ALMACEN.toLowerCase().includes(term)
+        || tables.USUARIO.toLowerCase().includes(term)
 }
 
 @Injectable({
@@ -68,7 +69,7 @@ export class AdvancedService {
     // tslint:disable-next-line: variable-name
     private _state: State = {
         page: 1,
-        pageSize: 25,
+        pageSize: 100,
         searchTerm: '',
         sortColumn: '',
         sortDirection: '',
@@ -157,9 +158,10 @@ export class AdvancedService {
        
         // 1. sort
         let tables = sort(this.ajusteprData, sortColumn, sortDirection);
+        let vsearchTerm = searchTerm.toLowerCase();
 
         // 2. filter
-        tables = tables.filter(table => matches(table, searchTerm, this.pipe));
+        tables = tables.filter(table => matches(table, vsearchTerm, this.pipe));
         const total = tables.length;
 
         // 3. paginate

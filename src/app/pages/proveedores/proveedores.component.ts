@@ -70,15 +70,15 @@ export class ProveedoresComponent implements OnInit {
     this.proveedorFrGr = this.formBuilder.group({
       fcpv_id: [1],
       fcpv_nombre: ['', [Validators.required]],
-      fcpv_rtn: ['', [Validators.required]],
+      fcpv_rtn: [''],
       fcpv_direccion: ['', [Validators.required]],
       fcpv_telefono: ['', [Validators.required]],
-      fcpv_correo: ['', [Validators.required, Validators.pattern('[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,3}$')]],
-      fcpv_web: [''],
-      fcpv_nombre_contacto: ['', [Validators.required]],
-      fcpv_tel_contacto: ['', [Validators.required]],
+      fcpv_correo: ['-', [Validators.required, Validators.pattern('[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,3}$')]],
+      fcpv_web: ['-'],
+      fcpv_nombre_contacto: ['-', [Validators.required]],
+      fcpv_tel_contacto: ['9'],
       fcpv_estado: ['Habilitado'],
-      fcus_id: ['']
+      fcus_id: [1]
     });
     this.submit = false;
   }
@@ -150,6 +150,7 @@ export class ProveedoresComponent implements OnInit {
               //--Enviar post con la información ingresada del proveedor
               this._proveedorService.register(this.token, this.proveedorFrGr.value).subscribe(
                 response => {
+                  //console.log('response: ' + JSON.stringify(response))
                   if(response.status == 'Success'){
                     if(response.type == 'Ok'){
                       swalWithBootstrapButtons.fire(

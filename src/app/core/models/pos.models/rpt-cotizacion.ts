@@ -1,10 +1,11 @@
 export interface RptCotizacion{
 	ID: number;
 	FECHA: string;
-    SUBTOTAL: number,
-    ISV: number,
-    TOTAL: number,
-    ESTADO: string,
+    fechaf: string;
+    SUBTOTAL: number;
+    ISV: number;
+    TOTAL: number;
+    ESTADO: string;
     PROVEEDOR: string 
 }
 

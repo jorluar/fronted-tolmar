@@ -160,9 +160,10 @@ export class AdvancedServiceDt {
         
         // 1. sort
         let tables = sort(this.dtcotizaCpraData, sortColumn, sortDirection);
+        let vsearchTerm = searchTerm.toLowerCase();
 
         // 2. filter
-        tables = tables.filter(table => matches(table, searchTerm, this.pipe));
+        tables = tables.filter(table => matches(table, vsearchTerm, this.pipe));
         const total = tables.length;
 
         // 3. paginate

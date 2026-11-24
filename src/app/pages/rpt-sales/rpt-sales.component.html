@@ -4,7 +4,7 @@
     <div class="bg-soft bg-info pdg">
       <app-page-title title=" >> REPORTE DE VENTAS <<" [breadcrumbItems]="breadCrumbItems"></app-page-title>
     </div>
-    <!-- end page title -->  
+    <!-- end page title -->   
     <div class="row">
         <div class="col-12">
             <div class="card">
@@ -30,6 +30,12 @@
                                         <span *ngIf="form.fechaf.errors.required">Seleccione la fecha final!</span>
                                     </div>
                                 </div>
+                            </div>
+                            <div class="col-md-4">
+                                <span class="alert alert-warning" *ngIf="msjdtvta">>> No se encontraron registros con los parametros seleccionados <<</span>
+                            </div>
+                            <div class="col-md-2">
+                                <button class="btn btn-success" (click)="getVentasDet()"><i class="mdi mdi-file-excel"></i> Ventas Detallado</button>
                             </div>
                         </div>
                         <div class="row">
@@ -147,6 +153,29 @@
                             </div>
                         </div> 
                         <div class="row">
+                           <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="vfactura">Factura</label>
+                                    <div class="col-md-10">
+                                        <select class="form-select" formControlName="vfactura"  (change)="chFactura()">
+                                            <option value="All">Todos</option>
+                                            <option value="Específico">Específico</option>
+                                        </select>
+                                    </div> 
+                                </div>
+                            </div>
+                            <div class="col-md-3" *ngIf="dvnumfact">
+                                <div class="mb-3">
+                                    <label for="fcvta_id">No. Factura</label>
+                                    <input type="number" class="form-control" formControlName="fcvta_id" min="0" (change)="chFact()" [ngClass]="{'is-invalid': vcantv || vcantm}">
+                                    <div *ngIf="vcantv || vcantm" class="invalid-feedback">
+                                        <span *ngIf="vcantv">¡Escriba un número de factura!</span>
+                                        <span *ngIf="vcantm">¡El número de factura debe ser mayor a cero!</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
                             <div class="col-md-9"></div>
                             <div class="col-md-3">
                                 <div class="button-items btmt">
@@ -218,7 +247,7 @@
                     </tr>
                   </thead>
                   <tbody *ngFor="let table of tables$ | async;let i=index">
-                    <tr>
+                    <tr> 
                         <td class="txcenter">
                             <ngb-highlight [result]="table.idv" [term]="service.searchTerm"></ngb-highlight>
                         </td>
@@ -254,7 +283,7 @@
                         </td>
                         <td class="txcenter">
                           <button type="button" class="btn btn-warning" (click)="detVta(table.idv); largeModal(table, largeDataModal)"><i class="mdi mdi-ballot"></i> Detalle</button>
-                          <button type="button" class="btn btn-danger mrgl" (click)="vtaPdf(table.idv)"><i class="mdi mdi-printer-pos"></i> PDF</button>
+                          <button type="button" class="btn btn-danger mrgl" (click)="vtaPdf(table.idv)"><i class="mdi mdi-printer-pos"></i> PDF</button> 
                         </td>
                     </tr>
                   </tbody>

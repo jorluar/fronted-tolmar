@@ -94,7 +94,7 @@ export class CompraService{
 		return this._http.post(this.url+'cpr_showrpct', json, {headers: headers});
 	}
 
-	//--Reporte de ordenes--//
+	//--Reporte de ordenes-- //
 	getRptOrden(paramoc): Observable<any>{
 		let json = JSON.stringify(paramoc);
 		let headers = new HttpHeaders().set('Content-Type','application/json');

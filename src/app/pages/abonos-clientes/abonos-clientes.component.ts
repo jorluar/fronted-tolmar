@@ -3,7 +3,7 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
-import Swal from 'sweetalert2';
+import Swal from 'sweetalert2'; 
 import { AdvancedSortableDirective, SortEvent } from '../../shared/directive/advanced-sortable.directive';
 import { ExcelService } from '../../core/services/pos-services/excel.service';
 import { AdvancedService } from './advanced.service';

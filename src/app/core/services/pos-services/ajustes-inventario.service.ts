@@ -35,4 +35,12 @@ export class AjusteProductoService{
 		return this._http.get(this.url+'ajpr_showg/'+ids, {headers: headers});
 	}
 
+	//--Obtener ajuste de Producto según parámetros de consulta--//
+	getAjustesRpt(token, prod): Observable<any>{
+		let json = JSON.stringify(prod);
+		let headers = new HttpHeaders().set('Content-Type','application/json')
+										.set('Authorization', token);
+
+		return this._http.post(this.url+'ajpr_ajurep', json, {headers: headers});
+	}
 }

@@ -43,10 +43,10 @@ export const MENU: MenuItem[] = [
                 parentId: 4
             },
             {
-                id: 7,
+                id: 65,
                 label: 'Vehículos',
                 link: '/vehiculos',
-                parentId: 65
+                parentId: 4
             }
         ]
     },
@@ -93,9 +93,9 @@ export const MENU: MenuItem[] = [
                 parentId: 11
             },
             {
-                id: 49,
+                id: 69,
                 label: 'Comisión s/ventas',
-                link: '/comision-ventas',
+                link: '/comision-ventas', 
                 parentId: 11
             }
         ]
@@ -342,6 +342,12 @@ export const MENU: MenuItem[] = [
                 parentId: 49
             },
             {
+                id: 71,
+                label: 'Utilidad',
+                link: '/rpt-vta-util',
+                parentId: 49
+            },
+            /*{
                 id: 55,
                 label: 'Planilla',
                 link: '/reporte-planilla',
@@ -351,6 +357,12 @@ export const MENU: MenuItem[] = [
                 id: 56,
                 label: 'Requisiciones',
                 link: '/reporte-requision',
+                parentId: 49
+            },*/
+            {
+                id: 68,
+                label: 'Ingresos/Gastos', 
+                link: '/rpt-contable',
                 parentId: 49
             } 
         ]
@@ -374,13 +386,7 @@ export const MENU: MenuItem[] = [
             }
         ]
     },
-    {
-        id: 63,
-        label: 'CUENTAS POR PAGAR',
-        icon: 'bx bxs-news',
-        link: '/cuentas_por_pagar'
-    },
-    {
+    /*{
         id: 60,
         label: 'REGALIAS',
         icon: 'bx bx-basket',
@@ -398,5 +404,36 @@ export const MENU: MenuItem[] = [
                 parentId: 60
             }
         ]
+    },*/
+    {
+        id: 63,
+        label: 'CUENTAS POR PAGAR',
+        icon: 'bx bxs-news',
+        link: '/cuentas_por_pagar'
+    },
+    {
+        id: 66,
+        label: 'Contabilidad',
+        icon: 'bx bx-money',
+        subItems: [
+            {
+                id: 67,
+                label: 'Registro', 
+                link: '/contabilidad',
+                parentId: 66
+            },
+             {
+                id: 68,
+                label: 'Reporte Contable', 
+                link: '/contabilidad',
+                parentId: 66
+            }
+        ]
+    },
+    {
+        id: 70,
+        label: 'Manual de Usuario',
+        icon: 'bx bxs-file-pdf',
+        link: '/manual'
     }
 ];

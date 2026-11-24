@@ -1,12 +1,13 @@
 export interface AjusteProducto{
-	fcaj_id: Number;
-	fcaj_fecha: string;
-	fcaj_tipo: string;
-	fcaj_justificacion: string;
-	fcaj_cantidad: Number;
-	codigo:string;
-	producto: string;
-	almacen: string
+	NO: Number;
+	FECHA: string;
+	TIPO: string;
+	JUSTIFICACION: string;
+	CANTIDAD: Number;
+	CODIGO:string;
+	DESCRIPCION: string;
+	ALMACEN: string;
+	USUARIO: string
 }
 
 // Search Data 

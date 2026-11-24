@@ -8,103 +8,134 @@
     <div class="row">
         <div class="card">
             <div class="card-body mb-30">
-                <h4 class="card-title"><i class="mdi mdi-book-edit"></i> ::. Complete los siguientes datos para crear un nuevo ajuste de inventario .::</h4>
-                <hr/>
-                <form class="needs-validation" (ngSubmit)="SubmitAjuste()" [formGroup]="ajustesprFrGr">
-                    <div class="row m-t-20">
-                        <div class="col-md-3">
-                            <div class="mb-3">
-                                <label for="fecha">Fecha </label>
-                                <input type="date" class="form-control" id="fecha" formControlName="fcaj_fecha"
-                                    [ngClass]="{'is-invalid': submit && form.fcaj_fecha.errors}">
-                                <div *ngIf="submit && form.fcaj_fecha.errors" class="invalid-feedback">
-                                    <span *ngIf="form.fcaj_fecha.errors.required">Seleccione la fecha del ajuste!</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="mb-3">
-                                <label for="producto">Producto</label>
-                                <ng-select 
-                                [items]="selectPr"
-                                bindLabel="nombre" 
-                                bindValue="id" 
-                                formControlName="fcpr_id"
-                                [virtualScroll]="true"
-                                (change)="chProduct()"
-                                [ngClass]="{'is-invalid': submit && form.fcpr_id.errors}"
-                                ></ng-select>
-                                <div *ngIf="submit && form.fcpr_id.errors" class="invalid-feedback">
-                                    <span *ngIf="form.fcpr_id.errors.required">Seleccione un producto!</span>
-                                </div>
-                            </div>
-                        </div> 
-                        <div class="col-md-3">
-                          <div class="mb-3">
-                              <label for="almacén">Almacén</label>
-                              <ng-select 
-                              [items]="selectAlm"
-                              bindLabel="nombre" 
-                              bindValue="id" 
-                              formControlName="fcal_id"
-                              [virtualScroll]="true"
-                              [ngClass]="{'is-invalid': submit && form.fcal_id.errors}"
-                              ></ng-select>
-                              <div *ngIf="submit && form.fcal_id.errors" class="invalid-feedback">
-                                  <span *ngIf="form.fcal_id.errors.required">Seleccione un almacén!</span>
-                              </div>
-                          </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="mb-3">
-                                <label for="tipo">Tipo</label>
-                                <div class="col-md-10">
-                                    <select class="form-select" formControlName="fcaj_tipo" (change)="chTipo()">
-                                      <option value="Positivo">Positivo</option>
-                                      <option value="Negativo">Negativo</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-3">
-                            <div class="mb-3">
-                                <label for="cantmin">Cantidad</label>
-                                <input type="number" class="form-control" formControlName="fcaj_cantidad" [ngClass]="{'is-invalid': submit && form.fcaj_cantidad.errors}" id="cantmin">
-                                <div *ngIf="submit && form.fcaj_cantidad.errors" class="invalid-feedback">
-                                    <span *ngIf="form.fcaj_cantidad.errors.required">Escriba una cantidad para el ajuste</span>
-                                    <span *ngIf="form.fcaj_cantidad.errors.min">La cantidad debe ser mayor a cero</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                          <div class="mb-3">
-                              <label for="Justificación">Justificación</label>
-                              <textarea class="form-control" formControlName="fcaj_justificacion" [ngClass]="{'is-invalid': submit && form.fcaj_justificacion.errors}" id="Justificación" cols="30" rows="2" maxlength="255"></textarea>
-                              <div *ngIf="submit && form.fcaj_justificacion.errors" class="invalid-feedback">
-                                  <span *ngIf="form.fcaj_justificacion.errors.required">Escriba una breve justificación del ajuste</span>
-                              </div>
-                          </div>
-                      </div>
-                        <div class="col-md-1"></div>
-                        <div class="col-md-4">
-                            <div class="button-items" style="margin-top: 25px">
-                                <button class="btn btn-primary btn-rounded" type="submit"><i class="fas fa-save"></i> Registrar ajuste</button>
-                                <button class="btn btn-secondary btn-rounded m-l-10" type="button" (click)="ngOnInit()"><i class="mdi mdi-backup-restore"></i> Limpiar formulario</button>
-                            </div>
-                        </div>
-                    </div>
-                </form> 
+                <ul ngbNav #customNav="ngbNav" [activeId]="1" class="nav-tabs nav-tabs-custom nav-justified">
+                <li [ngbNavItem]="1">
+                  <a ngbNavLink (click)="getAjustesProd()">
+                    <span class="d-block d-sm-none"><i class="fas fa-home"></i></span>
+                    <span class="d-none d-sm-block">Mantenimiento de Ajustes</span>
+                  </a>
+                  <ng-template ngbNavContent>
+                    <ng-template [ngTemplateOutlet]="tabajustes"></ng-template>
+                  </ng-template>
+                </li>
+                <li [ngbNavItem]="2">
+                  <a ngbNavLink (click)="cletb()">
+                    <span class="d-block d-sm-none"><i class="far fa-user"></i></span>
+                    <span class="d-none d-sm-block">Reporte</span>
+                  </a>
+                  <ng-template ngbNavContent>
+                    <ng-template [ngTemplateOutlet]="tabrjustes"></ng-template>
+                  </ng-template>
+                </li>
+              </ul>
+              <div [ngbNavOutlet]="customNav"></div>
             </div>
         </div>
     </div>
-    <div class="row">
+</div>
+
+<ng-template #tabajustes>
+    <h4 class="card-title mrgt"><i class="mdi mdi-book-edit"></i> ::. Complete los siguientes datos para crear un nuevo ajuste de inventario .::</h4>
+    <hr/>
+    <form class="needs-validation" (ngSubmit)="SubmitAjuste()" [formGroup]="ajustesprFrGr">
+        <div class="row m-t-20">
+            <div class="col-md-2">
+                <div class="mb-3">
+                    <label for="fecha">Fecha </label>
+                    <input type="date" class="form-control" id="fecha" formControlName="fcaj_fecha"
+                        [ngClass]="{'is-invalid': submit && form.fcaj_fecha.errors}">
+                    <div *ngIf="submit && form.fcaj_fecha.errors" class="invalid-feedback">
+                        <span *ngIf="form.fcaj_fecha.errors.required">Seleccione la fecha del ajuste!</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="producto">Producto</label>
+                    <ng-select 
+                    [items]="selectPr"
+                    bindLabel="nombre" 
+                    bindValue="id" 
+                    formControlName="fcpr_id"
+                    [virtualScroll]="true"
+                    (change)="chProduct()"
+                    [ngClass]="{'is-invalid': submit && form.fcpr_id.errors}"
+                    ></ng-select>
+                    <div *ngIf="submit && form.fcpr_id.errors" class="invalid-feedback">
+                        <span *ngIf="form.fcpr_id.errors.required">Seleccione un producto!</span>
+                    </div>
+                </div>
+            </div> 
+            <div class="col-md-2">
+                <div class="mb-3">
+                    <label for="almacén">Almacén</label>
+                    <ng-select 
+                    [items]="selectAlm"
+                    bindLabel="nombre" 
+                    bindValue="id" 
+                    formControlName="fcal_id"
+                    [virtualScroll]="true"
+                    [ngClass]="{'is-invalid': submit && form.fcal_id.errors}"
+                    ></ng-select>
+                    <div *ngIf="submit && form.fcal_id.errors" class="invalid-feedback">
+                        <span *ngIf="form.fcal_id.errors.required">Seleccione un almacén!</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="mb-3">
+                    <label for="tipo">Tipo</label>
+                    <div class="col-md-10">
+                        <select class="form-select" formControlName="fcaj_tipo" (change)="chTipo()">
+                            <option value="Positivo">Positivo</option>
+                            <option value="Negativo">Negativo</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-2">
+                <div class="mb-3">
+                    <label for="cantmin">Cantidad</label>
+                    <input type="number" class="form-control" formControlName="fcaj_cantidad" [ngClass]="{'is-invalid': submit && form.fcaj_cantidad.errors}" id="cantmin">
+                    <div *ngIf="submit && form.fcaj_cantidad.errors" class="invalid-feedback">
+                        <span *ngIf="form.fcaj_cantidad.errors.required">Escriba una cantidad para el ajuste</span>
+                        <span *ngIf="form.fcaj_cantidad.errors.min">La cantidad debe ser mayor a cero</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-5">
+                <div class="mb-3">
+                    <label for="Justificación">Justificación</label>
+                    <textarea class="form-control" formControlName="fcaj_justificacion" [ngClass]="{'is-invalid': submit && form.fcaj_justificacion.errors}" id="Justificación" cols="30" rows="2" maxlength="255"></textarea>
+                    <div *ngIf="submit && form.fcaj_justificacion.errors" class="invalid-feedback">
+                        <span *ngIf="form.fcaj_justificacion.errors.required">Escriba una breve justificación del ajuste</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-1"></div>
+            <div class="col-md-4">
+                <div class="button-items" style="margin-top: 25px">
+                    <button class="btn btn-primary btn-rounded" type="submit"><i class="fas fa-save"></i> Registrar ajuste</button>
+                    <button class="btn btn-secondary btn-rounded m-l-10" type="button" (click)="ngOnInit()"><i class="mdi mdi-backup-restore"></i> Limpiar formulario</button>
+                </div>
+            </div>
+        </div>
+    </form> 
+        <div class="row">
         <div class="col-12">
           <div class="card">
             <div class="card-body">
-              <h3 class="card-title"><i class="mdi mdi-book-education"></i> ::. Lista de ajustes de inventario registrados .::</h3>
-              <hr/>
+                <div class="row">
+                    <div class="col-md-10">
+                        <h3 class="card-title"><i class="mdi mdi-book-education"></i> ::. Lista de ajustes de inventario registrados .::</h3>
+                    </div>
+                    <div class="col-md-2 btnrg">
+                        <button class="btn btn-success" (click)="exportToExcel()"><i class="mdi mdi-mdi-blur-linear"></i> Exportar a Excel <i class="mdi mdi-mdi-blur-linear"></i></button>
+                    </div>
+                    <hr/>
+                </div>
               <div class="row mb-md-2">
                 <div class="col-sm-12 col-md-6">
                   <div class="dataTables_length" id="tickets-table_length">
@@ -112,10 +143,10 @@
                       class="d-inline-flex align-items-center">Mostrando
                       <select name="tickets-table_length" aria-controls="tickets-table" name="pageSize"
                         [(ngModel)]="service.pageSize" class="form-control form-control-sm mx-2">
-                        <option [ngValue]="10">10</option>
-                        <option [ngValue]="25">25</option>
-                        <option [ngValue]="50">50</option>
                         <option [ngValue]="100">100</option>
+                        <option [ngValue]="250">250</option>
+                        <option [ngValue]="500">500</option>
+                        <option [ngValue]="1000">1000</option>
                       </select> Entradas</label></div>
                 </div>
                 <!-- Search -->
@@ -132,6 +163,7 @@
                 <table id="basic-datatable" class="table table-bordered dt-responsive nowrap datatables no-footer dtr-inline">
                   <thead>
                     <tr class="btn-dark">
+                        <th class="txcenter" sortable="NO" (sort)="onSort($event)">No</th>
                         <th class="txcenter" sortable="fcaj_fecha" (sort)="onSort($event)">Fecha</th>
                         <th class="txcenter" sortable="fcaj_tipo" (sort)="onSort($event)">Tipo</th>
                         <th class="txcenter" sortable="codigo" (sort)="onSort($event)">Código</th>
@@ -139,30 +171,37 @@
                         <th class="txcenter" sortable="fcaj_justificacion" (sort)="onSort($event)">Justificación</th>
                         <th class="txcenter" sortable="fcaj_cantidad" (sort)="onSort($event)">Cantidad</th>
                         <th class="txcenter" sortable="almacen" (sort)="onSort($event)">Almacén</th>
+                        <th class="txcenter" sortable="usuario" (sort)="onSort($event)">USUARIO</th>
                     </tr>
                   </thead>
-                  <tbody *ngFor="let table of tables$ | async;let i=index">
+                  <tbody *ngFor="let table of tables$ | async;let i=index"> 
                     <tr>
-                        <td class="txcenter">
-                            <ngb-highlight [result]="table.fcaj_fecha | date: 'dd/MM/YYYY'" [term]="service.searchTerm"></ngb-highlight>
+                         <td class="txcenter">
+                            <ngb-highlight [result]="table.NO" [term]="service.searchTerm"></ngb-highlight>
                         </td>
                         <td class="txcenter">
-                            <ngb-highlight [result]="table.fcaj_tipo" [term]="service.searchTerm"></ngb-highlight>
+                            <ngb-highlight [result]="table.FECHA" [term]="service.searchTerm"></ngb-highlight>
                         </td>
                         <td class="txcenter">
-                            <ngb-highlight [result]="table.codigo" [term]="service.searchTerm"></ngb-highlight>
+                            <ngb-highlight [result]="table.TIPO" [term]="service.searchTerm"></ngb-highlight>
                         </td>
                         <td class="txcenter">
-                            <ngb-highlight [result]="table.producto" [term]="service.searchTerm"></ngb-highlight>
+                            <ngb-highlight [result]="table.CODIGO" [term]="service.searchTerm"></ngb-highlight>
                         </td>
                         <td class="txcenter">
-                            <ngb-highlight [result]="table.fcaj_justificacion" [term]="service.searchTerm"></ngb-highlight>
+                            <ngb-highlight [result]="table.DESCRIPCION" [term]="service.searchTerm"></ngb-highlight>
                         </td>
                         <td class="txcenter">
-                            <ngb-highlight [result]="table.fcaj_cantidad" [term]="service.searchTerm"></ngb-highlight>
+                            <ngb-highlight [result]="table.JUSTIFICACION" [term]="service.searchTerm"></ngb-highlight>
                         </td>
                         <td class="txcenter">
-                          <ngb-highlight [result]="table.almacen" [term]="service.searchTerm"></ngb-highlight>
+                            <ngb-highlight [result]="table.CANTIDAD" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                          <ngb-highlight [result]="table.ALMACEN" [term]="service.searchTerm"></ngb-highlight>
+                      </td>
+                      <td class="txcenter">
+                          <ngb-highlight [result]="table.USUARIO" [term]="service.searchTerm"></ngb-highlight>
                       </td>
                     </tr>
                   </tbody>
@@ -190,4 +229,188 @@
           </div>
         </div>
     </div>
-</div>
+</ng-template>
+<ng-template #tabrjustes>
+    <form class="needs-validation mrgt" (ngSubmit)="rptAjustesParam()" [formGroup]="ajustesRptFrGr">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="mb-3">
+                    <label for="fechai">Fecha Inicio</label>
+                    <input type="date" class="form-control" id="fechai" formControlName="fechai"
+                        [ngClass]="{'is-invalid': submitr && formr.fechai.errors}">
+                    <div *ngIf="submitr && formr.fechai.errors" class="invalid-feedback">
+                        <span *ngIf="formr.fechai.errors.required">Seleccione la fecha inicial!</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="mb-3">
+                    <label for="fechaf">Fecha Final</label>
+                    <input type="date" class="form-control" id="fechaf" formControlName="fechaf"
+                        [ngClass]="{'is-invalid': submitr && formr.fechaf.errors}">
+                    <div *ngIf="submitr && formr.fechaf.errors" class="invalid-feedback">
+                        <span *ngIf="formr.fechaf.errors.required">Seleccione la fecha final!</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <hr>
+            <div class="col-md-2">
+                <div class="mb-3">
+                    <label for="tipo">Tipo ajuste</label>
+                    <div class="col-md-10">
+                        <select class="form-select" formControlName="tipo">
+                            <option value="All">Todos</option>
+                            <option value="Positivo">Positivo</option>
+                            <option value="Negativo">Negativo</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="mb-3">
+                    <label for="producto">Producto</label>
+                    <div class="col-md-10">
+                        <select class="form-select" formControlName="producto" (change)="chprod()">
+                            <option value="All">Todos</option>
+                            <option value="Específico">Específico</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+           <div class="col-md-6" *ngIf="dvproducto">
+                <div class="mb-3">
+                    <label for="fccl_id">Producto</label>
+                    <ng-select 
+                    [items]="selectPro"
+                    bindLabel="nombre" 
+                    bindValue="id" 
+                    formControlName="fcpr_id"
+                    [virtualScroll]="true"
+                    [ngClass]="{'is-invalid': msprod}"
+                    ></ng-select>
+                    <div *ngIf="msprod" class="invalid-feedback">
+                        <span>Seleccione un producto!</span>
+                    </div>
+                </div>
+            </div>
+             <div class="col-md-2">
+                <div class="button-items btmt">
+                    <button class="btn btn-primary btn-rounded mrgt" type="submit"><i class="mdi mdi-text-box-search"></i> Generar Reporte</button>
+                </div>
+            </div>
+        </div>
+    </form>
+     <div class="row">
+        <div class="col-12" *ngIf="empdvajustes">
+            <div class="col-md-6 mrgtb">
+                <span class="alert alert-warning">>> No se encontraron registros con los parametros seleccionados <<</span>
+            </div>
+        </div>
+        <div class="col-12" *ngIf="exdvajustes">
+          <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-10">
+                        <h3 class="card-title"><i class="mdi mdi-blur-linear"></i> ::. Lista de ajustes de inventario registrados .:: <i class="mdi mdi-blur-linear"></i></h3>
+                    </div>
+                    <div class="col-md-2 btnrg">
+                        <button class="btn btn-success" (click)="exportToExcel()"><i class="mdi mdi-file-excel"></i> Exportar a Excel</button>
+                    </div>
+                    <hr/>
+                </div>
+              <div class="row mb-md-2">
+                <div class="col-sm-12 col-md-6">
+                  <div class="dataTables_length" id="tickets-table_length">
+                    <label
+                      class="d-inline-flex align-items-center">Mostrando
+                      <select name="tickets-table_length" aria-controls="tickets-table" name="pageSize"
+                        [(ngModel)]="service.pageSize" class="form-control form-control-sm mx-2">
+                         <option [ngValue]="100">100</option>
+                        <option [ngValue]="250">250</option>
+                        <option [ngValue]="500">500</option>
+                        <option [ngValue]="1000">1000</option>
+                      </select> Entradas</label></div>
+                </div>
+                <!-- Search -->
+                <div class="col-sm-12 col-md-6">
+                  <div id="tickets-table_filter" class="dataTables_filter text-md-end"><label
+                      class="d-inline-flex align-items-center">Buscar:
+                      <input type="text" name="searchTerm" class="form-control form-control-sm ms-2"
+                        aria-controls="tickets-table" [(ngModel)]="service.searchTerm"></label></div>
+                </div>
+                <!-- End search -->
+              </div>
+              <!-- Table -->
+              <div class="table-responsive">
+                <table id="basic-datatable" class="table table-bordered dt-responsive nowrap datatables no-footer dtr-inline">
+                  <thead>
+                    <tr class="btn-dark">
+                        <th class="txcenter" sortable="NO" (sort)="onSort($event)">No</th>
+                        <th class="txcenter" sortable="fcaj_fecha" (sort)="onSort($event)">Fecha</th>
+                        <th class="txcenter" sortable="fcaj_tipo" (sort)="onSort($event)">Tipo</th>
+                        <th class="txcenter" sortable="codigo" (sort)="onSort($event)">Código</th>
+                        <th class="txcenter" sortable="producto" (sort)="onSort($event)">Producto</th>
+                        <th class="txcenter" sortable="fcaj_justificacion" (sort)="onSort($event)">Justificación</th>
+                        <th class="txcenter" sortable="fcaj_cantidad" (sort)="onSort($event)">Cantidad</th>
+                        <th class="txcenter" sortable="almacen" (sort)="onSort($event)">Almacén</th>
+                        <th class="txcenter" sortable="usuario" (sort)="onSort($event)">Usuario</th>
+                    </tr>
+                  </thead>
+                  <tbody *ngFor="let table of tables$ | async;let i=index">
+                    <tr>
+                         <td class="txcenter">
+                            <ngb-highlight [result]="table.NO" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.FECHA" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.TIPO" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.CODIGO" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.DESCRIPCION" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.JUSTIFICACION" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                            <ngb-highlight [result]="table.CANTIDAD" [term]="service.searchTerm"></ngb-highlight>
+                        </td>
+                        <td class="txcenter">
+                          <ngb-highlight [result]="table.ALMACEN" [term]="service.searchTerm"></ngb-highlight>
+                      </td>
+                      <td class="txcenter">
+                          <ngb-highlight [result]="table.USUARIO" [term]="service.searchTerm"></ngb-highlight>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <!-- End table -->
+              <div class="row justify-content-md-between align-items-md-center mt-2">
+                <div class="col-sm-12 col-md-5">
+                  <div class="dataTables_info mb-2" id="tickets-table_info" role="status" aria-live="polite">Mostrando
+                    {{service.startIndex}} al
+                    {{service.endIndex}} de {{service.totalRecords}}
+                    entradas
+                  </div>
+                </div>
+                <!-- Pagination -->
+                <div class="col-sm-12 col-md-5">
+                  <div class="text-md-right float-md-end pagination-rounded">
+                    <ngb-pagination [collectionSize]="total$ | async" [(page)]="service.page" [pageSize]="service.pageSize">
+                    </ngb-pagination>
+                  </div>
+                </div>
+                <!-- End Pagination -->
+              </div>
+            </div>
+          </div>
+        </div>
+    </div>
+</ng-template>

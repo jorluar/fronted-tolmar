@@ -109,7 +109,7 @@
               </div>
               <div class="col-md-2 btnrg">
                   <button class="btn btn-success" (click)="expExCt()"><i class="mdi mdi-file-excel"></i> Exportar a Excel</button>
-              </div>
+              </div> 
               <hr/>
             </div>
             <div class="row mb-md-2 mrgtb">
@@ -148,7 +148,7 @@
                     <th class="txcenter" sortable="PROVEEDOR" (sort)="onSort($event)">Proveedor</th>
                   </tr>
                 </thead>
-                <tbody *ngFor="let table of tables$ | async">
+                <tbody *ngFor="let table of tables$ | async"> 
                     <tr>
                         <td class="txcenter">
                             <ngb-highlight [result]="table.ID" [term]="service.searchTerm"></ngb-highlight>

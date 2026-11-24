@@ -151,17 +151,29 @@ export class RptShopsComponent implements OnInit {
 
   /** Reporte de cotizaciones - Exportar a excel */
   expExCt(): void {
-    this.excelService.generateExcel(this.cotizaData, 'Reporte_de_Cotizaciones');
+    let arrCotiza=[];
+    this.cotizaData.map((rwv)=>{
+      arrCotiza.push({NO:rwv.ID, FECHA:rwv.fechaf, PROVEEDOR:rwv.PROVEEDOR, SUBTOTAL:rwv.SUBTOTAL, ISV:rwv.ISV, TOTAL:rwv.TOTAL, ESTADO:rwv.ESTADO })
+    });
+    this.excelService.generateExcel(arrCotiza, 'Reporte_de_Cotizaciones');
   }
 
   /** Reporte de ordenes - Exportar a excel */
   expExOr(): void {
-    this.excelService.generateExcel(this.ordenData, 'Reporte_de_Ordenes');
+    let arrOrden=[];
+    this.ordenData.map((rwo)=>{
+      arrOrden.push({NO:rwo.ID, FECHA:rwo.fechaf, PROVEEDOR:rwo.PROVEEDOR, SUBTOTAL:rwo.SUBTOTAL, ISV:rwo.ISV, TOTAL:rwo.TOTAL, ESTADO:rwo.ESTADO })
+    });
+    this.excelService.generateExcel(arrOrden, 'Reporte_de_Ordenes');
   }
 
   /** Reporte de compras - Exportar a excel */
   expExCp(): void {
-    this.excelService.generateExcel(this.compraData, 'Reporte_de_Compras');
+    let arrCpra=[];
+    this.compraData.map((rwc)=>{
+      arrCpra.push({NO:rwc.ID, FECHA:rwc.fechaf, PROVEEDOR:rwc.PROVEEDOR, TIPO:rwc.TIPO, TIPO_PAGO:rwc.TIPO_PAGO, SUBTOTAL:rwc.SUBTOTAL, ISV:rwc.ISV, TOTAL:rwc.TOTAL, ESTADO:rwc.ESTADO })
+    });
+    this.excelService.generateExcel(arrCpra, 'Reporte_de_Compras');
   }
 
   /**change proveedor tab cotizaciones*/

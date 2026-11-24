@@ -7,6 +7,7 @@ import Swal from 'sweetalert2';
 import { AdvancedSortableDirective, SortEvent } from '../../shared/directive/advanced-sortable.directive';
 import { ProductoService } from '../../core/services/pos-services/producto.service';
 import { AjusteProductoService } from '../../core/services/pos-services/ajustes-inventario.service';
+import { ExcelService } from '../../core/services/pos-services/excel.service';
 import { AdvancedService } from './advanced.service';
 import { UserService } from '../../core/services/pos-services/usuario.service'; 
 import { AjusteProducto } from '../../core/models/pos.models/ajuste-producto';
@@ -22,6 +23,7 @@ export class AjustesInventarioComponent implements OnInit {
   @ViewChildren(AdvancedSortableDirective) headers: QueryList<AdvancedSortableDirective>;
   public isCollapsed = true;
   ajustesprFrGr: FormGroup;
+  ajustesRptFrGr: FormGroup;
   public userLocStr;
   public token;
   idlogusr: number; 
@@ -36,7 +38,8 @@ export class AjustesInventarioComponent implements OnInit {
   hideme: boolean[] = [];
   tables$: Observable<AjusteProducto[]>;
   total$: Observable<number>;
-  userPerm=[]; selectPr=[]; selectUnmed=[]; selectAlm=[]; idsucursal:number;
+  userPerm=[]; selectPr=[];  selectPro=[]; selectUnmed=[]; selectAlm=[]; idsucursal:number; dvproducto:boolean; msprod:boolean; submitr:boolean;
+  empdvajustes:boolean; exdvajustes:boolean; vfecha:string;
 
   constructor(
     public formBuilder: FormBuilder,
@@ -45,7 +48,8 @@ export class AjustesInventarioComponent implements OnInit {
     private _ajusteprService: AjusteProductoService,
     private _almacenService: AlmacenService,
     private _router: Router,
-    public service: AdvancedService
+    public service: AdvancedService,
+    private excelService: ExcelService
   ) { 
     this.userLocStr = this._userService.getIdentity();
     this.token = this.userLocStr.token;
@@ -70,21 +74,29 @@ export class AjustesInventarioComponent implements OnInit {
 
   ngOnInit(): void {
     this.breadCrumbItems = [{ label: 'Configuración' }, { label: 'ajustes inventario', active: true }];
-    let fechoy=new Date(), tpf=2; 
-    let vfecha = this.formatoFecha(tpf, fechoy)
+    let fechoy=new Date(), tpf=2; this.dvproducto=false; this.msprod=false; this.submitr=false; this.empdvajustes=false; this.exdvajustes=false;
+    this.vfecha = this.formatoFecha(tpf, fechoy)
 
     this.ajustesprFrGr = this.formBuilder.group({
       fcaj_id: [1],
-      fcaj_fecha: [vfecha, [Validators.required]],
+      fcaj_fecha: [this.vfecha, [Validators.required]],
       fcaj_tipo: ['Positivo'],
       fcaj_justificacion: ['', [Validators.required]],
       fcaj_cantidad: ['', [Validators.required, Validators.min(1)]],
       fcpr_id: ['', [Validators.required]],
-      fcal_id: ['', [Validators.required]],
+      fcal_id: [1, [Validators.required]],
       fcus_id: [''],
       fcaj_precioc: [0],
-      fcaj_preciov: [0],
+      fcaj_preciov: [0], 
       fcaj_signo: ['+']
+    });
+    this.ajustesRptFrGr = this.formBuilder.group({
+      fechai: ['2026-02-12', [Validators.required]],
+      fechaf: [this.vfecha, [Validators.required]],
+      tipo: ['All'],
+      producto: ['All'],
+      fcpr_id: [187],
+      idsuc: this.idsucursal
     });
     this.submit = false; this.rcategory=false; this.selectAlm=[];
   }
@@ -92,12 +104,77 @@ export class AjustesInventarioComponent implements OnInit {
   get form() {
     return this.ajustesprFrGr.controls;
   }
+  get formr() {
+    return this.ajustesRptFrGr.controls;
+  }
+   /**change producto */
+  chprod(){
+    let vprod = this.formr.producto.value;
+    if(vprod == 'All'){
+      this.dvproducto = false;
+    }else{
+      this.dvproducto = true;
+    }
+  }
+  /** limpiar tablas */
+  cletb(){
+    this.formr.producto.setValue('All');
+    this.formr.tipo.setValue('All');
+    this.formr.fechai.setValue('2026-02-12');
+    this.formr.fechaf.setValue(this.vfecha)
+    this.exdvajustes=false; this.empdvajustes=false; this.submitr=false; this.msprod=false;
+    this.ajusteData=[]; this.tableData=[];
+    this.tables$ = this.service.tables$;
+    this.total$ = this.service.total$;
+  }
+  /** Consultar ajustes según parámetros */
+  rptAjustesParam(){
+    this.submitr=true;
+    if (this.ajustesRptFrGr.invalid) {
+      return;
+    }else if(this.formr.producto.value == "Específico" && this.formr.fcpr_id.value == ''){
+      this.msprod=true;
+      return;
+    }else{
+      this.submitr=false; this.msprod=false;
+       this._ajusteprService.getAjustesRpt(this.token, this.ajustesRptFrGr.value).subscribe(
+      response => {
+        if(response.status == 'Success'){
+          //console.log('response: ' + JSON.stringify(response))
+          if(response.type == 'Ok'){
+            this.exdvajustes=true; this.empdvajustes=false;
+            this.ajusteData = response.ajuste;
+            this.tableData = this.ajusteData;
+            for (let i = 0; i <= this.tableData.length; i++) {
+              this.hideme.push(true);
+            }
+            this.service.editAjusteProd$ = this.ajusteData;
+            this.tables$ = this.service.tables$;
+            this.total$ = this.service.total$;
+          }else{
+            this.empdvajustes=true; this.exdvajustes=false;
+          }
+        }
+      });
+    }
+  }
+  /** Exportar a excel */
+  exportToExcel(): void {
+    /*let arrAj=[];
+    
+    this.tableData.map((aju)=>{
+      let fech = this.formatoFecha(2, aju.fcaj_fecha);
+      arrAj.push({FECHA:fech, TIPO: aju.fcaj_tipo, JUSTIFICACION:aju.fcaj_justificacion,  CODIGO:aju.codigo, DESCRIPCION:aju.producto, CANTIDAD: aju.fcaj_cantidad, ALMACEN:aju.almacen});
+    });*/
+    this.excelService.generateExcel(this.tableData, "Reporte_de_Ajustes");
 
-  /** Listar todos los productos activos */
+  }
+  /** Listar todos los ajustes de productos */
   getAjustesProd(){
     this._ajusteprService.getAjustes(this.idsucursal).subscribe(
       response => {
         if(response.status == 'Success'){
+          //console.log('ajuste: ' + JSON.stringify(response))
           this.ajusteData = response.ajuste;
           this.tableData = this.ajusteData;
           for (let i = 0; i <= this.tableData.length; i++) {
@@ -118,6 +195,7 @@ export class AjustesInventarioComponent implements OnInit {
       response => {
         if(response.status == 'Success'){
           this.selectPr = response.product;
+          this.selectPro = response.product;
         }
       },
       error => {

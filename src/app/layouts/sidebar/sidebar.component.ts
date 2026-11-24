@@ -146,10 +146,11 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnChanges {
   }
 
   /**
-   * Initialize
+   * Initialize 
    */
   initialize(): void {
      //--Validar permisos actuales del usuario--
+     //console.log('arr principal: ' + JSON.stringify(this.cuser))
      this.cuser.permiso.map(perm =>{
       //console.log('row perm: ' + JSON.stringify(perm))
       let ipe = perm['fcpe_numero']; //--id de permiso asignado al usuario

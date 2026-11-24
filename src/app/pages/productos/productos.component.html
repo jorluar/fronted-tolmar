@@ -121,7 +121,7 @@
                     <div class="col-md-3">
                         <div class="mb-3">
                             <label for="preventa">Precio de Venta</label>
-                            <input type="number" class="form-control" formControlName="fcpr_precio_venta" [ngClass]="{'is-invalid': submit && form.fcpr_precio_venta.errors}" id="preventa" min="0" (change)="chpventa()">
+                            <input type="number" class="form-control" formControlName="fcpr_precio_venta" [ngClass]="{'is-invalid': submit && form.fcpr_precio_venta.errors}" id="preventa" min="0" (change)="chpventa()"> 
                             <div *ngIf="submit && form.fcpr_precio_venta.errors" class="invalid-feedback">
                                 <span *ngIf="form.fcpr_precio_venta.errors.required">Escriba un precio de venta</span>
                                 <span *ngIf="form.fcpr_precio_venta.errors.min">Escriba un precio de venta mayor a cero</span>
@@ -145,7 +145,7 @@
                                 <span *ngIf="form.fcun_id.errors.required">Seleccione una unidad de medida!</span>
                             </div>
                         </div>
-                        <small class="alert alert-warning" *ngIf="dvuni">Seleccione unidad o libra!</small>
+                        <small class="alert alert-warning" *ngIf="dvuni">Seleccione unidad, libra o rollo!</small>
                     </div>
                     <div class="col-md-2">
                         <div class="mb-3" style="text-align: center"> 
@@ -360,12 +360,12 @@
                             <th class="txcenter" sortable="categoria" (sort)="onSort($event)">Categoría</th>
                             <th class="txcenter" sortable="fcpr_stock" (sort)="onSort($event)">Stock</th>
                             <th class="txcenter" sortable="fcpr_cod_barra" (sort)="onSort($event)">Cod. Barra</th>
-                            <th class="txcenter" sortable="fcpr_desc_linea" (sort)="onSort($event)">Reb./Desc.</th>       
+                            <th class="txcenter" sortable="fcpr_desc_linea" (sort)="onSort($event)">Reb./Desc.</th>     
                             <th class="txcenter" *ngIf="vwcosto">Acción</th>
                         </tr>
                     </thead>
-                    <tbody *ngFor="let table of tables$ | async;let i=index">
-                        <tr *ngIf="idsucursal==1 && table.min1 =='Si'" class="table-danger">
+                    <tbody *ngFor="let table of tables$ | async;let i=index">  
+                        <tr *ngIf="table.min1 =='Si'" class="table-danger">
                             <td class="txcenter">
                                 <ngb-highlight [result]="table.fcpr_codigo" [term]="service.searchTerm"></ngb-highlight>
                             </td>
@@ -400,7 +400,7 @@
                                 <button type="button" class="btn btn-warning" (click)="getDetProAlm(table.fcpr_id,table.fcpr_codigo, table.fcpr_nombre); mdDetAlmcPro(mdDetAlmacen)" data-toggle="tooltip" title="Detalle"><i class="mdi mdi-file-table-box-multiple"></i></button>
                             </td>
                         </tr>
-                        <tr *ngIf="idsucursal==1 && table.min1 =='No'">
+                        <tr *ngIf="table.min1 =='No'">
                             <td class="txcenter">
                                 <ngb-highlight [result]="table.fcpr_codigo" [term]="service.searchTerm"></ngb-highlight>
                             </td>
@@ -435,7 +435,7 @@
                                 <button type="button" class="btn btn-warning" (click)="getDetProAlm(table.fcpr_id,table.fcpr_codigo, table.fcpr_nombre); mdDetAlmcPro(mdDetAlmacen)" data-toggle="tooltip" title="Detalle"><i class="mdi mdi-file-table-box-multiple"></i></button>
                             </td>
                         </tr>
-                        <tr *ngIf="idsucursal==2 && table.min2 =='Si'" class="table-danger">
+                        <!--<tr *ngIf="idsucursal==2 && table.min2 =='Si'" class="table-danger">
                             <td class="txcenter">
                                 <ngb-highlight [result]="table.fcpr_codigo" [term]="service.searchTerm"></ngb-highlight>
                             </td>
@@ -504,7 +504,7 @@
                                 <button type="button" class="btn btn-info mrgrh" (click)="editProduct(table)" data-toggle="tooltip" title="Editar"><i class="mdi mdi-file-document-edit"></i></button>
                                 <button type="button" class="btn btn-warning" (click)="getDetProAlm(table.fcpr_id,table.fcpr_codigo, table.fcpr_nombre); mdDetAlmcPro(mdDetAlmacen)" data-toggle="tooltip" title="Detalle"><i class="mdi mdi-file-table-box-multiple"></i></button>
                             </td>
-                        </tr>
+                        </tr>-->
                     </tbody>
                     </table>
                 </div>
@@ -656,6 +656,7 @@
                                     <td class="txcenter">
                                         <button *ngIf="tabprec.estado=='Habilitado'" type="button" class="btn btn-secondary" (click)="chsts(i, 1)"><i class="mdi mdi-delete align-items-center"></i> Deshabilitar</button>
                                         <button *ngIf="tabprec.estado=='Deshabilitado'" type="button" class="btn btn-primary" (click)="chsts(i, 2)"><i class="mdi mdi-delete align-items-center"></i> Habilitar</button>
+                                        <button class="btn btn-warning w-xs mrgtop3 flr" (click)="editbPrec(tabprec, mdPrecvtatbprec)" type="button"><i class="mdi mdi-briefcase-edit"></i> Editar</button>
                                     </td>
                                 </tr>
                             </tbody>
@@ -668,6 +669,74 @@
                         <button class="btn btn-secondary btn-rounded m-l-10" type="button" (click)="modal.dismiss('Cross click')"><i class="mdi mdi-backup-restore"></i> Salir</button>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+</ng-template>
+<!-- Modal de para modificar precio de venta de tabla de precios-->
+<ng-template #mdPrecvtatbprec let-modal>
+    <div class="modal-header bg-info txcenter">
+      <h5 class="modal-title mt-0 "><i class="mdi mdi-point-of-sale"></i> <h5 style="display:inline"> ::. Modificar precio de venta de producto .::</h5><i class="mdi mdi-point-of-sale"></i><br> <i class="mdi mdi-arrow-right-circle"></i> <b>{{dsproducto}} </b> <i class="mdi mdi-arrow-right-bold-box"></i>  Precio actual: <b> L. {{vprecorg}} </b> <i class="mdi mdi-arrow-left-circle"></i> </h5>
+      <button type="button" class="btn-close" (click)="modal.dismiss('Cross click')" aria-hidden="true"></button>
+    </div>
+    <div class="modal-body">
+        <div class="card">
+            <div class="card-body">
+                <form class="needs-validation" [formGroup]="mdVtaFrGr">
+                    <div class="row m-t-20">
+                        
+                        <div class="col-md-3" *ngIf="tipoVal">
+                            <div class="mb-3">
+                                <label for="preciovta">Nuevo precio Venta Actual</label>
+                                <input type="number" class="form-control" formControlName="preciovta" [ngClass]="{'is-invalid': submitp && formp.preciovta.errors}" id="preciovta" min="0" (change)="chPrecVta()" (blur)="chPrecVta()">
+                                <div *ngIf="submitp && formp.preciovta.errors" class="invalid-feedback">
+                                    <span *ngIf="formp.preciovta.errors.required">Escriba un precio de venta</span>
+                                    <span *ngIf="formp.preciovta.errors.min">Escriba un precio de venta igual o mayor a cero</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3" *ngIf="!tipoVal">
+                            <div class="mb-3">
+                                <label for="porctdesc">Porcentaje</label>
+                                <input type="number" class="form-control" formControlName="porctdesc" min="1" max="100" (blur)="valPctDesc()" (change)="chPctje()">
+                                
+                            </div>
+                        </div>
+                        <div class="col-md-3" *ngIf="MdPreciof">
+                            <div class="mb-3">
+                                <label for="preciof">Precio Final</label>
+                                <input type="number" class="form-control" formControlName="preciof" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mrgtop">
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="usuario">Usuario admin.</label>
+                                <input type="text" class="form-control" formControlName="usuario" [ngClass]="{'is-invalid': submitp && formp.usuario.errors}" id="usuario" maxlength="50">
+                                <div *ngIf="submitp && formp.usuario.errors" class="invalid-feedback">
+                                    <span *ngIf="formp.usuario.errors.required">¡ Escriba el nombre de un usuario administrador!</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="clave">Clave admin.</label>
+                                <input type="password" class="form-control" formControlName="clave" [ngClass]="{'is-invalid': submitp && formp.clave.errors}" id="clave" maxlength="50">
+                                <div *ngIf="submitp && formp.clave.errors" class="invalid-feedback">
+                                    <span *ngIf="formp.clave.errors.required">¡Escriba un clave de un usuario administrador!</span>
+                                </div>
+                            </div> 
+                        </div>
+                        <div class="col-md-2"></div>
+                        <div class="col-md-4">
+                            <div class="button-items">
+                                <button class="btn btn-success btn-rounded" type="button" (click)="updatePventa()"><i class="mdi mdi-file-refresh"></i> Actualizar</button>
+                                <button class="btn btn-secondary btn-rounded m-l-5" type="button" (click)="resetFrmpv()"><i class="mdi mdi-backup-restore"></i> Cancelar</button>
+                            </div>
+                        </div>
+                    </div>
+              </form> 
             </div>
         </div>
     </div>

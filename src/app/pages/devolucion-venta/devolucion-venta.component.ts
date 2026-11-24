@@ -4,6 +4,7 @@ import { DecimalPipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import Swal from 'sweetalert2';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { AdvancedService } from './advanced.service';
 import { AdvancedSortableDirective, SortEvent } from '../../shared/directive/advanced-sortable.directive';
 import { VentaService } from '../../core/services/pos-services/venta.service';
@@ -21,13 +22,14 @@ export class DevolucionVentaComponent implements OnInit {
   @ViewChildren(AdvancedSortableDirective) headers: QueryList<AdvancedSortableDirective>;
   DetVtaFrGr: FormGroup;
   frmdeventas: FormGroup;
+  edCantFrGr: FormGroup;
   breadCrumbItems: Array<{}>;
   public userLocStr;
   public token;
   idlogusr: number; 
   
-  vnumero:boolean; tbFactVta:boolean; vexnum:boolean; deVenta:boolean; dvParcial:boolean; fvtadev:boolean; submit:boolean;
-  vcliente:boolean; dvcliente:boolean; dvtable:boolean; emptyTb:boolean; fvtareg:boolean; vstot:boolean;
+  vnumero:boolean; tbFactVta:boolean; vexnum:boolean; deVenta:boolean; dvParcial:boolean; fvtadev:boolean; submit:boolean; vcantmay:boolean;
+  vcliente:boolean; dvcliente:boolean; dvtable:boolean; emptyTb:boolean; fvtareg:boolean; vstot:boolean; vcantdev:boolean; proddev:number; idxdev:number;
   userPerm=[];
   arrProdmd=[];
   arrProducts=[];
@@ -46,6 +48,7 @@ export class DevolucionVentaComponent implements OnInit {
     private excelService: ExcelService,
     public service: AdvancedService,
     private _clienteService: ClienteService,
+    private modalService: NgbModal,
     private _router: Router
   ) { 
     this.userLocStr = this._userService.getIdentity();
@@ -68,7 +71,7 @@ export class DevolucionVentaComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.breadCrumbItems = [{ label: 'Configuración' }, { label: 'devolución de venta', active: true }];
+    this.breadCrumbItems = [{ label: 'Configuración' }, { label: 'devolución de venta', active: true }]; this.vcantdev=false; this.vcantmay=false;
     this.DetVtaFrGr = this.formBuilder.group({
       tbdescuento: [0],
       tbsubtotal: [0],
@@ -85,6 +88,11 @@ export class DevolucionVentaComponent implements OnInit {
       fcus_id:[0],
       detVenta:[]
     });
+    this.edCantFrGr = this.formBuilder.group({
+      cantidad: [0, [Validators.required, Validators.min(0)]],
+      precio: 0,
+      cantorg: 0
+    });
     let fecha = this.formatoFecha();
 
     this.frmdeventas = this.formBuilder.group({
@@ -93,8 +101,8 @@ export class DevolucionVentaComponent implements OnInit {
       cliente: ['All'],
       fccl_id: [0]
     });
-    this.vnumero=false; this.tbFactVta=false; this.vexnum=false; this.deVenta=false; this.dvParcial=false; this.fvtadev=false;
-    this.submit=false; this.vcliente=false; this.dvcliente=false; this.dvtable=false; this.emptyTb=false; this.fvtareg=false;
+    this.vnumero=false; this.tbFactVta=false; this.vexnum=false; this.deVenta=false; this.dvParcial=false; this.fvtadev=false; this.proddev=0;
+    this.submit=false; this.vcliente=false; this.dvcliente=false; this.dvtable=false; this.emptyTb=false; this.fvtareg=false; this.idxdev=0;
   }
 
   get form() {
@@ -104,7 +112,15 @@ export class DevolucionVentaComponent implements OnInit {
   get formr() {
     return this.frmdeventas.controls;
   }
-  
+
+  get formed() {
+    return this.edCantFrGr.controls;
+  }
+   rsFrmct(){
+    this.formed.cantidad.setValue(0);
+    this.vcantmay=false; this.vcantdev=false;
+    this.modalService.dismissAll();
+  }
   /** Exportar a excel */
   exportToExcel(): void {
     this.excelService.generateExcel(this.deventasData, 'Reporte_de_Devoluciones');
@@ -148,7 +164,6 @@ export class DevolucionVentaComponent implements OnInit {
             if(response.type == "Ok"){
               this.tbFactVta = true; this.fvtadev=false;
               this.arrProdmd = response.sale;
-              
               let vsub = response.sale[0].vsub;
               let visv = response.sale[0].visv;
               let vtot = response.sale[0].vtot;
@@ -223,7 +238,7 @@ export class DevolucionVentaComponent implements OnInit {
   devAll(){
     var vdevolver=0; 
     this.arrProdmd.map((prodv)=>{
-      let vcosto = parseFloat(prodv.cantidad) * parseFloat(prodv.preciovta);
+      let vcosto = parseFloat(prodv.cantidad) * parseFloat(prodv.precio);
       if(vcosto > 0){ 
         vdevolver += vcosto;
       }
@@ -236,23 +251,54 @@ export class DevolucionVentaComponent implements OnInit {
       this.DetVtaFrGr.controls.vdevolver.setValue(0)
     }
   }
-  /** Devolver producto individual */
-  devProduct(idx, prod){
+  //Abrir modal para establecer cantidad a devolver
+  devProduct(idx, prod, modaDev: any){
+    this.idxdev = idx;
+    this.proddev = prod;
+    this.modalService.open(modaDev, { size: 'md', centered: true });
     let datProd = this.arrProdmd.find(({ id }) => id === prod);
-    
-    let vcosto = parseFloat(datProd.cantidad) * parseFloat(datProd.preciovta);
-    if(vcosto > 0){ 
-      /**Verificar si producto no ha sido devuelto en array */
-      let prodev = this.arrProducts.find(({ id }) => id === prod);
-      if(!prodev){
-        this.arrProducts.push({id: prod, valor: vcosto});
-        this.arrProdmd[idx].devprod='Si';
-        let totdev = parseFloat(this.form.vdevolver.value);
-        let nwdev = totdev + vcosto;
-        this.form.vdevolver.setValue(nwdev.toFixed(2))
-        this.deVenta=true;
+    this.formed.cantidad.setValue(parseFloat(datProd.cantidad));
+    this.formed.precio.setValue(parseFloat(datProd.precio));
+    this.formed.cantorg.setValue(parseFloat(datProd.cantidad));
+    //console.log('datp: ' + JSON.stringify(datProd))
+  }
+  /** Devolver producto individual */
+  devProducto(){
+    let vcanto = parseFloat(this.formed.cantorg.value);
+    let vncant = parseFloat(this.formed.cantidad.value);
+    let vncosto = parseFloat(this.formed.precio.value);
+
+    if(vncant > vcanto){
+      this.vcantmay=true;
+    }else{
+      let vcosto = vncant * vncosto; this.vcantmay=false;
+      if(vcosto > 0){ 
+        /**Verificar si producto no ha sido devuelto en array */
+        let prodev = this.arrProducts.find(({ id }) => id === this.proddev);
+        if(!prodev){
+          this.arrProducts.push({id: this.proddev, valor: vcosto});
+          if(vncant == vcanto){
+            //--Cantidad se devuelve completa
+            this.arrProdmd[this.idxdev].devprod='Si';
+          }else{
+            //--Cantidad no se devuelve completa
+            let nwdetcant = vcanto - vncant;
+            let vimport = nwdetcant * vncosto;
+            this.arrProdmd[this.idxdev].devprod='Sip';
+            this.arrProdmd[this.idxdev].importe=vimport;
+          }
+          this.arrProdmd[this.idxdev].cantidad=vncant;
+
+          let totdev = parseFloat(this.form.vdevolver.value);
+          let nwdev = totdev + vcosto;
+          this.form.vdevolver.setValue(nwdev.toFixed(2))
+          this.deVenta=true;
+        }else{
+          console.log('ya devuelto')
+        }
+        this.modalService.dismissAll();
       }else{
-        console.log('ya devuelto')
+        console.log('menor o igual cero')
       }
     }
     //console.log('arrglobal>:  + ' + JSON.stringify(this.arrProdmd))

@@ -12,7 +12,7 @@
             </div>
         </div>
     </div>
-    <!-- end page title --> 
+    <!-- end page title  --> 
 
     <div class="row" >
         <div *ngFor="let stat of statDatas" class="col-md-3">
@@ -40,7 +40,7 @@
                                 <p>Crédito Cobrado: </p><h4>{{vcreditoc | currency: 'L. '}}</h4>
                             </div>
                             <hr>
-                        </div>
+                        </div> 
                     </div>
 
                     <div class="table-responsive mt-4">
@@ -130,10 +130,10 @@
     </div>
     <!--Acumulado de ventas por cajero-->
     <div class="row mrgtop" *ngIf="dvCajero">
-        <h3 class="card-title"><i class="mdi mdi-calculator-variant"></i> ::. Acumulado de ventas por cajero  .:: <i class="mdi mdi-calculator-variant"></i></h3>
-        <hr/>
-        <div class="col-xl-6" *ngIf="cjcontado">
-          <div class="card">
+        <div class="col-xl-4" *ngIf="cjcontado">
+            <h3 class="card-title"><i class="mdi mdi-calculator-variant"></i> ::. Acumulado de ventas por cajero  .:: <i class="mdi mdi-calculator-variant"></i></h3>
+            <hr/>
+            <div class="card">
               <div class="card-body">
                   <h4 class="card-title mb-4">Ventas al Contado</h4>
                   <div>
@@ -176,6 +176,164 @@
               </div>
           </div>
         </div>
+        <div class="col-xl-8">
+            <h3 class="card-title"><i class="mdi mdi-beaker-plus"></i> ::. Productos mas vendidos de la semana.:: <i class="mdi mdi-beaker-plus"></i></h3>
+            <hr/>
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title mb-4">>> Top 100 Productos <<</h4>
+                    <div class="row mb-md-2 mrgtb">
+                        <div class="col-sm-12 col-md-6">
+                        <div class="dataTables_length" id="tickets-table_length">
+                            <label
+                            class="d-inline-flex align-items-center">Mostrando
+                            <select name="tickets-table_length" aria-controls="tickets-table" name="pageSize"
+                                [(ngModel)]="services.pageSize" class="form-control form-control-sm mx-2">
+                                <option [ngValue]="10">10</option>
+                                <option [ngValue]="25">25</option>
+                                <option [ngValue]="50">50</option>
+                                <option [ngValue]="100">100</option>
+                            </select> Entradas</label></div>
+                        </div>
+                        <!-- Search -->
+                        <div class="col-sm-12 col-md-6">
+                        <div id="tickets-table_filter" class="dataTables_filter text-md-end"><label
+                            class="d-inline-flex align-items-center">Buscar:
+                            <input type="text" name="searchTerm" class="form-control form-control-sm ms-2"
+                                aria-controls="tickets-table" [(ngModel)]="services.searchTerm"></label></div>
+                        </div>
+                        <!-- End search -->
+                    </div>
+                    <!-- Table -->
+                    <div class="table-responsive">
+                        <table id="basic-datatable" class="table table-bordered dt-responsive nowrap datatables no-footer dtr-inline">
+                        <thead>
+                            <tr class="btn-dark">
+                            <th class="txcenter" sortable="NO" (sort)="onSort($event)">No.</th>
+                            <th class="txcenter" sortable="CODIGO" (sort)="onSort($event)">CODIGO</th>
+                            <th class="txcenter" sortable="PRODUCTO" (sort)="onSort($event)">PRODUCTO</th>
+                            <th class="txcenter" sortable="TOTAL" (sort)="onSort($event)">TOTAL</th>
+                            </tr>
+                        </thead>
+                        <tbody *ngFor="let table of tablescvs$ | async ; let i = index">
+                            <tr>
+                                <td class="txcenter">
+                                    <ngb-highlight [result]="i+1" [term]="services.searchTerm"></ngb-highlight>
+                                </td>
+                                <td class="txcenter">
+                                    <ngb-highlight [result]="table.codigo" [term]="services.searchTerm"></ngb-highlight>
+                                </td>
+                                <td class="txcenter">
+                                    <ngb-highlight [result]="table.producto" [term]="services.searchTerm"></ngb-highlight>
+                                </td>
+                                <td class="txcenter">
+                                    <ngb-highlight [result]="table.total | currency: 'L. '" [term]="services.searchTerm"></ngb-highlight>
+                                </td>
+                            </tr>
+                        </tbody>
+                        </table>
+                    </div>
+                    <!-- End table -->
+                    <div class="row justify-content-md-between align-items-md-center mt-2">
+                        <div class="col-sm-12 col-md-5">
+                        <div class="dataTables_info mb-2" id="tickets-table_info" role="status" aria-live="polite">Mostrando
+                            {{services.startIndex}} al
+                            {{services.endIndex}} de {{services.totalRecords}}
+                            entradas
+                        </div>
+                        </div>
+                        <!-- Pagination -->
+                        <div class="col-sm-12 col-md-5">
+                        <div class="text-md-right float-md-end pagination-rounded">
+                            <ngb-pagination [collectionSize]="totalcvs$ | async" [(page)]="services.page" [pageSize]="services.pageSize">
+                            </ngb-pagination>
+                        </div>
+                        </div>
+                        <!-- End Pagination -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-xl-1"></div>
+        <div class="col-xl-10" *ngIf="dhadmin">
+            <h3 class="card-title"><i class="mdi mdi-calculator-variant"></i> ::. Acumulado de ventas de la semana  .:: <i class="mdi mdi-calculator-variant"></i></h3>
+            <hr/>
+            <div class="card ">
+              <div class="card-body bkcolor">
+                  <div>
+                      <apx-chart class="apex-charts" dir="ltr" [series]="salesAnalyticsDonutCharts.series" [chart]="salesAnalyticsDonutCharts.chart" [colors]="salesAnalyticsDonutCharts.colors" [plotOptions]="salesAnalyticsDonutCharts.plotOptions" [legend]="salesAnalyticsDonutCharts.legend" [labels]="salesAnalyticsDonutCharts.labels">
+                      </apx-chart>
+                  </div>
+
+                  <div class="text-center text-muted">
+                      <div class="row">
+                          <div class="col-3">
+                              <div class="mt-4">
+                                  <p class="mb-2 text-truncate"><i class="mdi mdi-circle text-primary me-1"></i>
+                                      Lunes</p>
+                                  <h5>{{vlunes | currency: 'L. '}}</h5>
+                              </div>
+                          </div>
+                           <div class="col-3">
+                              <div class="mt-4">
+                                  <p class="mb-2 text-truncate"><i class="mdi mdi-circle text-secondary me-1"></i>
+                                      Martes</p>
+                                  <h5>{{vmartes | currency: 'L. '}}</h5>
+                              </div>
+                          </div>
+                           <div class="col-3">
+                              <div class="mt-4">
+                                  <p class="mb-2 text-truncate"><i class="mdi mdi-circle text-success me-1"></i>
+                                      Miércoles</p>
+                                  <h5>{{vmiercoles | currency: 'L. '}}</h5>
+                              </div>
+                          </div>
+                           <div class="col-3">
+                              <div class="mt-4">
+                                  <p class="mb-2 text-truncate"><i class="mdi mdi-circle text-danger me-1"></i>
+                                      Jueves</p>
+                                  <h5>{{vjueves | currency: 'L. '}}</h5>
+                              </div>
+                          </div>
+                      </div>
+                       <div class="row">
+                            <div class="col-3">
+                              <div class="mt-4">
+                                  <p class="mb-2 text-truncate"><i class="mdi mdi-circle text-warning me-1"></i>
+                                      Viernes</p>
+                                  <h5>{{vviernes | currency: 'L. '}}</h5>
+                              </div>
+                          </div>
+                           <div class="col-3">
+                              <div class="mt-4">
+                                  <p class="mb-2 text-truncate"><i class="mdi mdi-circle text-info me-1"></i>
+                                      Sábado</p>
+                                  <h5>{{vsabado | currency: 'L. '}}</h5>
+                              </div>
+                          </div>
+                           <div class="col-3">
+                              <div class="mt-4">
+                                  <p class="mb-2 text-truncate"><i class="mdi mdi-circle text-light me-1"></i>
+                                      Domingo</p>
+                                  <h5>{{vdomingo | currency: 'L. '}}</h5>
+                              </div>
+                          </div>
+                          <div class="col-3">
+                            <div class="mt-4">
+                                <p class="mb-2 text-truncate"><i class="mdi mdi-circle bs-pink me-1"></i>
+                                    TOTAL SEMANA:</p>
+                                <h5>{{totSemana | currency: 'L. '}}</h5>
+                            </div>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+          </div>
+        </div>
+    </div>
+     <div class="row">
         <div class="col-xl-6" *ngIf="cjcredito">
           <div class="card">
               <div class="card-body">
@@ -221,11 +379,21 @@
           </div>
         </div>
     </div>
+    <!--<div class="row">
+        <div class="col-xl-12">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title mb-3">Distribución de Ventas</h4>
+                   
+                </div>
+            </div>
+        </div>
+    </div>-->
     <div class="row">
         <div class="col-lg-12">
             <div class="card">
                 <div class="card-body">
-                    <h2 class="card-title mb-4 text-center">::. Información de facturas de venta del día .::</h2>
+                    <h2 class="card-title mb-4 text-center">::. Información de facturas de venta del día .::</h2> 
                     <hr>
                     <!-- begin table -->
                     <div class="row mb-md-2">

@@ -71,7 +71,7 @@ export class AdvancedService {
     // tslint:disable-next-line: variable-name
     private _state: State = {
         page: 1,
-        pageSize: 10,
+        pageSize: 100,
         searchTerm: '',
         sortColumn: '',
         sortDirection: '',
@@ -160,9 +160,10 @@ export class AdvancedService {
         
         // 1. sort
         let tables = sort(this.rptventasData, sortColumn, sortDirection);
+        let vsearchTerm = searchTerm.toLowerCase();
 
         // 2. filter
-        tables = tables.filter(table => matches(table, searchTerm, this.pipe));
+        tables = tables.filter(table => matches(table, vsearchTerm, this.pipe));
         const total = tables.length;
 
         // 3. paginate

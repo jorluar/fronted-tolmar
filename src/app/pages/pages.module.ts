@@ -67,6 +67,11 @@ import { RegaliasComponent } from './regalias/regalias.component';
 import { CuentasPagarComponent } from './cuentas-pagar/cuentas-pagar.component';
 import { RptPagosClientesComponent } from './rpt-pagos-clientes/rpt-pagos-clientes.component';
 import { VehiculosComponent } from './vehiculos/vehiculos.component';
+import { AsistenciaComponent } from './asistencia/asistencia.component';
+import { ContabilidadComponent } from './contabilidad/contabilidad.component';
+import { RptContableComponent } from './rpt-contable/rpt-contable.component';
+import { UserManualComponent } from './user-manual/user-manual.component';
+import { RptVtaUtilComponent } from './rpt-vta-util/rpt-vta-util.component';
 
 FullCalendarModule.registerPlugins([ // register FullCalendar plugins
   dayGridPlugin,
@@ -124,7 +129,12 @@ FullCalendarModule.registerPlugins([ // register FullCalendar plugins
     RegaliasComponent,
     CuentasPagarComponent,
     RptPagosClientesComponent,
-    VehiculosComponent
+    VehiculosComponent,
+    AsistenciaComponent,
+    ContabilidadComponent,
+    RptContableComponent,
+    UserManualComponent,
+    RptVtaUtilComponent
   ],
   imports: [
     CommonModule,

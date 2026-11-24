@@ -11,6 +11,7 @@
 /node_modules
 /.angular
 /package-backup.json
+/package - copia.json
 
 # profiling files
 chrome-profiler-events*.json

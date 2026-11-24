@@ -70,7 +70,7 @@ export class AdvancedService {
     // tslint:disable-next-line: variable-name
     private _state: State = {
         page: 1,
-        pageSize: 100,
+        pageSize: 500,
         searchTerm: '',
         sortColumn: '',
         sortDirection: '',
