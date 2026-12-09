@@ -31,6 +31,7 @@ export class ProductosComponent implements OnInit {
   pcdescFrGr: FormGroup;
   updateproFrGr: FormGroup;
   detPreciosFrGr: FormGroup;
+  mdVtaFrGr: FormGroup;
   public userLocStr;
   public token;
   public urlgl: string;
@@ -44,7 +45,7 @@ export class ProductosComponent implements OnInit {
   vrebaja:boolean; vpctje:boolean; vvalor:boolean; txvvalor:any; chimage:boolean; chimagev:boolean; btnexcel:boolean; dvimagen:boolean;
   public archivos: any = []; vproducto:string; idsucursal:number; nsucursal:string; txnombrepro:string; dsunidad:string;
   public loading: boolean; tbPrecProd:boolean; prodex:boolean; btnPrec:boolean; dvuni:boolean; dvunisl:boolean;
-  public imagefile;
+  public imagefile; dsproducto:string; vprecorg:number; dvunisltb:boolean; dsunidadtp:string;
   // Table data
   productData: Producto[];
   tableData: Producto[];
@@ -158,8 +159,16 @@ export class ProductosComponent implements OnInit {
       mayorista: ['No'],
       totuni:[1]
     });
-    this.submit = false; this.submitdp = false; this.submitp = false; this.rcategory=false; this.dvrebaja=false; this.dvporct=false; this.vrebaja=false; this.btnPrec=false; this.dvuni=false; this.selectUni=[]; this.dvunisl=false;
-    this.vpctje=false; this.vvalor=false; this.txvvalor=0; this.dvimagen=false; this.txnombrepro=''; this.tbPrecProd=false; this.prodex=false; this.postform='New'; this.txsubmit='Registrar producto'; this.dtprecvac=false;
+    this.mdVtaFrGr = this.formBuilder.group({
+      fcdp_id: [0],
+      fcdp_valor: [1, [Validators.required, Validators.min(1)]],
+      fcdp_estado: ['Habilitado'],
+      fcdp_mayorista: ['No'],
+      fcdp_totuni: [1, [Validators.required, Validators.min(1)]],
+      fcun_id: [0]
+    });
+    this.submit = false; this.submitdp = false; this.submitp = false; this.rcategory=false; this.dvrebaja=false; this.dvporct=false; this.vrebaja=false; this.btnPrec=false; this.dvuni=false; this.selectUni=[]; this.dvunisl=false; this.dsunidadtp='';
+    this.vpctje=false; this.vvalor=false; this.txvvalor=0; this.dvimagen=false; this.txnombrepro=''; this.tbPrecProd=false; this.prodex=false; this.postform='New'; this.txsubmit='Registrar producto'; this.dtprecvac=false; this.dvunisltb=false;
   }
 
   get form() {
@@ -174,7 +183,10 @@ export class ProductosComponent implements OnInit {
   get formdp() {
     return this.detPreciosFrGr.controls;
   }
-  
+  get formuptp() {
+    return this.mdVtaFrGr.controls;
+  }
+
   exportToExcel(): void {
     this.excelService.generateExcel(this.productRpt, 'Reporte_de_Productos');
   }
@@ -191,6 +203,60 @@ export class ProductosComponent implements OnInit {
       this.formp.valor.setValue(0)
       this.formp.nwpct.setValue(0)
       this.modalService.open(smDataModal, { size: 'lg', centered: true });
+    }
+  }
+  //--Actualizar valores de tabla de precios
+  updatePventatp(){
+    if (this.mdVtaFrGr.invalid) {
+      return;
+    }else{
+      let vtitle = 'Se procederá a actualizar tabla de precios';
+      let btnconf = 'Si, Actualizar!';
+      //console.log('update> ' + JSON.stringify(this.mdVtaFrGr.value))
+      const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+          confirmButton: 'btn btn-success',
+          cancelButton: 'btn btn-danger ms-2'
+        },
+        buttonsStyling: false
+      });
+  
+      swalWithBootstrapButtons
+        .fire({
+          title: vtitle,
+          text: '¿Desea continuar?',
+          icon: 'warning',
+          confirmButtonText: btnconf,
+          cancelButtonText: 'No, cancelar proceso!',
+          showCancelButton: true
+        })
+        .then(result => {
+          if (result.value) {
+            this._productoService.upTprecProd(this.mdVtaFrGr.value).subscribe(
+              response => {
+                if(response.status == 'Success'){
+                    swalWithBootstrapButtons.fire(
+                        'Actualizado!',
+                        'Tabla de precios actualizada!',
+                        'success'
+                      );
+                    this.resetFrmpv();
+                }
+              },
+              error => {
+                console.log(error);
+            });
+          } else if (
+            /* Read more about handling dismissals below */
+            result.dismiss === Swal.DismissReason.cancel
+          ) {
+            swalWithBootstrapButtons.fire(
+              'Cancelado',
+              'No se registraron los datos.!',
+              'error'
+            );
+          }
+        });
     }
   }
   //--Agregar detalle de precio a tabla de producto
@@ -366,6 +432,16 @@ export class ProductosComponent implements OnInit {
       this.form.fcpr_pc_desc_linea.setValue(nwvpc.toFixed(2));
       this.modalService.dismissAll();
     }
+  }
+  resetFrmpv(){
+    this.mdVtaFrGr = this.formBuilder.group({
+      fcdp_id: [0],
+      fcdp_valor: [0, [Validators.required, Validators.min(0)]],
+      fcdp_estado: ['Habilitado'],
+      fcdp_mayorista: ['No'],
+      fcdp_totuni: [0, [Validators.required, Validators.min(0)]]
+    });
+    this.modalService.dismissAll();
   }
   /** change margen utilidad para calcular precio de venta */
   chmargen(){
@@ -607,11 +683,20 @@ export class ProductosComponent implements OnInit {
       error => {
         console.log(error);
       }); 
-  } 
+  }
   //--Modificar precio de la tabla de precios
   editbPrec(rowp, smDataModal:any){
-    console.log('fila> ' + JSON.stringify(rowp)) 
-    this.modalService.open(smDataModal, { size: 'sm', centered: true });
+    //console.log('rowp: ' + JSON.stringify(rowp))
+    //console.log('id> ' + rowp.id)
+    this.formuptp.fcdp_id.setValue(rowp.idtp);
+    this.formuptp.fcdp_valor.setValue(rowp.valor);
+    this.formuptp.fcdp_estado.setValue(rowp.estado);
+    this.formuptp.fcdp_mayorista.setValue(rowp.mayorista);
+    this.formuptp.fcdp_totuni.setValue(rowp.totuni);
+    //this.formuptp.fcun_id.setValue(rowp.id);
+    const dvunidad = rowp.id == 1 ? this.dvunisltb = false : this.dvunisltb = true;
+    this.dsunidadtp = rowp.unidad;
+    this.modalService.open(smDataModal, { size: 'lg', centered: true });
   }
   /** Registrar/Actualizar productos */
   SubmitProducto(){

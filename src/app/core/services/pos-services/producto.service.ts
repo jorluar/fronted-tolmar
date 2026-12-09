@@ -183,6 +183,14 @@ export class ProductoService{
 		return this._http.post(this.url+'prod_showrpinv', json, {headers: headers});
 	}
 
+	//--Actualizar valores de tabla de precios de un producto--//
+	upTprecProd(paramtp): Observable<any>{
+		let json = JSON.stringify(paramtp);
+		let headers = new HttpHeaders().set('Content-Type','application/json');
+
+		return this._http.post(this.url+'prod_uptprecpro', json, {headers: headers});
+	}
+
 	//--Consultar imagen de un Producto específico
     getImgProducto(idp): Observable<any>{
 		let headers = new HttpHeaders().set('Content-Type','application/json');

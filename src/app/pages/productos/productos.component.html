@@ -654,8 +654,8 @@
                                         <ngb-highlight [result]="tabprec.totuni"></ngb-highlight>
                                     </td>
                                     <td class="txcenter">
-                                        <button *ngIf="tabprec.estado=='Habilitado'" type="button" class="btn btn-secondary" (click)="chsts(i, 1)"><i class="mdi mdi-delete align-items-center"></i> Deshabilitar</button>
-                                        <button *ngIf="tabprec.estado=='Deshabilitado'" type="button" class="btn btn-primary" (click)="chsts(i, 2)"><i class="mdi mdi-delete align-items-center"></i> Habilitar</button>
+                                        <button *ngIf="tabprec.estado=='Habilitado'" type="button" class="btn btn-secondary" (click)="chsts(i, 1)"><i class="mdi mdi-delete align-items-center"></i> Deshab.</button>
+                                        <button *ngIf="tabprec.estado=='Deshabilitado'" type="button" class="btn btn-primary" (click)="chsts(i, 2)"><i class="mdi mdi-delete align-items-center"></i> Habil.</button>
                                         <button class="btn btn-warning w-xs mrgtop3 flr" (click)="editbPrec(tabprec, mdPrecvtatbprec)" type="button"><i class="mdi mdi-briefcase-edit"></i> Editar</button>
                                     </td>
                                 </tr>
@@ -676,7 +676,7 @@
 <!-- Modal de para modificar precio de venta de tabla de precios-->
 <ng-template #mdPrecvtatbprec let-modal>
     <div class="modal-header bg-info txcenter">
-      <h5 class="modal-title mt-0 "><i class="mdi mdi-point-of-sale"></i> <h5 style="display:inline"> ::. Modificar precio de venta de producto .::</h5><i class="mdi mdi-point-of-sale"></i><br> <i class="mdi mdi-arrow-right-circle"></i> <b>{{dsproducto}} </b> <i class="mdi mdi-arrow-right-bold-box"></i>  Precio actual: <b> L. {{vprecorg}} </b> <i class="mdi mdi-arrow-left-circle"></i> </h5>
+      <h5 class="modal-title mt-0 "><i class="mdi mdi-point-of-sale"></i> <h5 style="display:inline"> ::. Modificar precio de venta de producto .::</h5><i class="mdi mdi-point-of-sale"></i></h5>
       <button type="button" class="btn-close" (click)="modal.dismiss('Cross click')" aria-hidden="true"></button>
     </div>
     <div class="modal-body">
@@ -684,54 +684,50 @@
             <div class="card-body">
                 <form class="needs-validation" [formGroup]="mdVtaFrGr">
                     <div class="row m-t-20">
-                        
-                        <div class="col-md-3" *ngIf="tipoVal">
+                        <div class="col-md-3">
                             <div class="mb-3">
-                                <label for="preciovta">Nuevo precio Venta Actual</label>
-                                <input type="number" class="form-control" formControlName="preciovta" [ngClass]="{'is-invalid': submitp && formp.preciovta.errors}" id="preciovta" min="0" (change)="chPrecVta()" (blur)="chPrecVta()">
-                                <div *ngIf="submitp && formp.preciovta.errors" class="invalid-feedback">
-                                    <span *ngIf="formp.preciovta.errors.required">Escriba un precio de venta</span>
-                                    <span *ngIf="formp.preciovta.errors.min">Escriba un precio de venta igual o mayor a cero</span>
+                                <label for="fcdp_valor">Valor:</label>
+                                <input type="number" class="form-control" formControlName="fcdp_valor" [ngClass]="{'is-invalid': submitp && formuptp.fcdp_valor.errors}" id="fcdp_valor" min="1">
+                                <div *ngIf="submitp && formuptp.fcdp_valor.errors" class="invalid-feedback">
+                                    <span *ngIf="formuptp.fcdp_valor.errors.required">Escriba un precio de venta</span>
+                                    <span *ngIf="formuptp.fcdp_valor.errors.min">Escriba un precio de venta igual o mayor a cero</span>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-3" *ngIf="!tipoVal">
+                        <div class="col-md-3">
                             <div class="mb-3">
-                                <label for="porctdesc">Porcentaje</label>
-                                <input type="number" class="form-control" formControlName="porctdesc" min="1" max="100" (blur)="valPctDesc()" (change)="chPctje()">
-                                
+                                <label for="fcdp_estado">Estado</label>
+                                <select class="form-select" formControlName="fcdp_estado">
+                                    <option value="Habilitado">Habilitado</option>
+                                    <option value="Deshabilitado">Deshabilitado</option>
+                                </select>
                             </div>
                         </div>
-                        <div class="col-md-3" *ngIf="MdPreciof">
+                        <div class="col-md-3">
                             <div class="mb-3">
-                                <label for="preciof">Precio Final</label>
-                                <input type="number" class="form-control" formControlName="preciof" readonly>
+                                <label for="fcdp_mayorista">¿Mayorista?</label>
+                                <select class="form-select" formControlName="fcdp_mayorista">
+                                    <option value="Si">Si</option>
+                                    <option value="No">No</option>
+                                </select>
                             </div>
                         </div>
+                        <div class="col-md-3"></div>
                     </div>
                     <div class="row mrgtop">
-                        <div class="col-md-3">
+                        <div class="col-md-6" *ngIf="dvunisltb">
                             <div class="mb-3">
-                                <label for="usuario">Usuario admin.</label>
-                                <input type="text" class="form-control" formControlName="usuario" [ngClass]="{'is-invalid': submitp && formp.usuario.errors}" id="usuario" maxlength="50">
-                                <div *ngIf="submitp && formp.usuario.errors" class="invalid-feedback">
-                                    <span *ngIf="formp.usuario.errors.required">¡ Escriba el nombre de un usuario administrador!</span>
+                                <label for="totuni">No. unidades por {{dsunidadtp}}</label>
+                                <input type="number" class="form-control" formControlName="fcdp_totuni" [ngClass]="{'is-invalid': submitp && formuptp.fcdp_totuni.errors}" id="fcdp_totuni" min="1">
+                                <div *ngIf="submitp && formuptp.fcdp_totuni.errors" class="invalid-feedback">
+                                    <span *ngIf="formuptp.fcdp_totuni.errors.required">Escriba un valor mayor a cero</span>
+                                    <span *ngIf="formuptp.fcdp_totuni.errors.min">Escriba un valor mayor a cero</span>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-3">
-                            <div class="mb-3">
-                                <label for="clave">Clave admin.</label>
-                                <input type="password" class="form-control" formControlName="clave" [ngClass]="{'is-invalid': submitp && formp.clave.errors}" id="clave" maxlength="50">
-                                <div *ngIf="submitp && formp.clave.errors" class="invalid-feedback">
-                                    <span *ngIf="formp.clave.errors.required">¡Escriba un clave de un usuario administrador!</span>
-                                </div>
-                            </div> 
-                        </div>
-                        <div class="col-md-2"></div>
-                        <div class="col-md-4">
+                        <div class="col-md-6">
                             <div class="button-items">
-                                <button class="btn btn-success btn-rounded" type="button" (click)="updatePventa()"><i class="mdi mdi-file-refresh"></i> Actualizar</button>
+                                <button class="btn btn-success btn-rounded" type="button" (click)="updatePventatp()"><i class="mdi mdi-file-refresh"></i> Actualizar</button>
                                 <button class="btn btn-secondary btn-rounded m-l-5" type="button" (click)="resetFrmpv()"><i class="mdi mdi-backup-restore"></i> Cancelar</button>
                             </div>
                         </div>

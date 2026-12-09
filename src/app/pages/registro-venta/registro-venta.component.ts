@@ -821,17 +821,20 @@ export class RegistroVentaComponent implements OnInit {
       //console.log('datap: ' + JSON.stringify(dataProd))
       this.formf.cantidad.setValue(1);
       let multip = dataProd.multip;
-      this.preccf = dataProd.precio * 1.15;
-      this.costoProdto = this.preccf;
-      //console.log('bijao: ' + this.costoProdto)
+      this.preccf=0;
+      //--Validar si es multiprecio
       if(multip == 'No'){
         this.productMulti=false;
-        console.log('no multip');
+        //console.log('no multip');
+        this.preccf = dataProd.precio * 1.15;
         this.chProds(1);
       }else{
         this.productMulti=true;
         this.multiprec();
       }
+      //--establecer precio de costo final
+      this.costoProdto = this.preccf;
+      console.log('ch producto: ' + this.costoProdto)
     }else{
       this.urlimage='';
       this.showProd=false;
@@ -847,6 +850,23 @@ export class RegistroVentaComponent implements OnInit {
   }
   //--Chance Precio
   chPrecio(){
+    let idtb = this.formf.tabprecio.value;
+    let numUni=0, vcosto=0;
+    this.arrDetPrecProducts.map((rwdp)=>{
+      let idu = rwdp.id;
+      if(idu == idtb){
+        numUni = rwdp.totuni;
+        vcosto = parseFloat(rwdp.pcosto); // costo sin isv individual (unidad, pie, etc)
+      }
+    });
+
+    //--Establecer precio de costo
+    //console.log('vcosto: ' + vcosto)
+    let pcisv = vcosto * 1.15;
+    //console.log('pcisv: ' + pcisv)
+    //console.log('num uni: ' + numUni)
+    let preccf = numUni * pcisv;
+    this.costoProdto = preccf; //--establecer precio de costo mas isv de toda la caja, paquete, rollo, etc.
     this.chProds(2);
   }
   chProds(tpp){
@@ -1306,9 +1326,12 @@ export class RegistroVentaComponent implements OnInit {
     let vprecv = parseFloat(this.formf.precio.value);
     this.vproduct=false; this.valmacen=false;
     let idunis = parseInt(this.formf.tabprecio.value);
+    let preco=0;
     this.totUnGlob=false;
-
-    if(vprecv < this.costoProdto){ //-- Validar que precio de venta no sea menor que precio de costo
+    if(cantpr <= 0){
+      this.vcantm=true;
+      return;
+    }else if(vprecv < this.costoProdto){ //-- Validar que precio de venta no sea menor que precio de costo
       this.precmenor=true;
     }else if(idpdto <= 0 || idpdto == ''){
       this.vproduct=true;
@@ -1337,16 +1360,22 @@ export class RegistroVentaComponent implements OnInit {
         let idtbprec = parseInt(this.formf.tabprecio.value);
         let dataProdtb = this.arrDetPrecProducts.find(({ id }) => id === idtbprec);
         this.totunisl = parseInt(dataProdtb.totuni); //total unidades por bolsa/paquete/caja de tabla de precio seleccionado
-        //console.log('total unidades por paquete/bolsa: ' + this.totunisl)
         this.totunig = cantpr * this.totunisl; //--total unidades segun cantidad de caja/bolsa/paquete a facturar
+        //--establecer costo neto total de la venta
         
+        preco = cantpr * this.costoProdto;
+
         let difUnidsl = stockSelec - this.totunig;
+        //console.log('stockselec: ' + stockSelec)
+        //console.log('totunig: ' + this.totunig)
         //console.log('suma unidades en paquete/bolsa: ' + this.totunig)
         if(difUnidsl >= 0){
           this.totUnGlob=false;
         }else{
           this.totUnGlob=true;
         }
+      }else{
+        preco = this.costoProdto * cantpr;
       }
       if(this.totUnGlob == false){
         this.stockn=false; this.valmacen=false; this.vdslinea=false; this.precempty=false;
@@ -1360,19 +1389,7 @@ export class RegistroVentaComponent implements OnInit {
           prec = parseFloat(this.formf.precio.value);
         }
       
-        let precvta=prec; let preco=0;
-        if(multip == 'No'){
-          preco = parseFloat(this.formf.precioc.value);
-        }else{
-          //--Verificar si se factura en unidad, bolsa, caja, paquete, libra
-          if(this.totunisl==1){
-            //--se factura por unidad, por pie, por libra
-            preco = parseFloat(this.formf.precioc.value);
-          }else{
-            let tprecs = parseFloat(this.formf.precioc.value) * this.totunig;
-            preco = tprecs;
-          }
-        }
+        let precvta=prec; 
         let tipov = this.formf.fcvta_tipo.value;
         
         //------------------total global-------------------//
@@ -1442,6 +1459,8 @@ export class RegistroVentaComponent implements OnInit {
               vdslinea = vdescpro * cantpr;
               this.formf.fcvta_descuento.setValue(descvtaf.toFixed(4))
             }else{
+              //console.log('p1' + this.precvorig)
+              //console.log('p2' + prec)
               if(this.precvorig > prec){
                 let vdifc = this.precvtaOrg - prec;
                 vdslinea = vdifc * cantpr;
@@ -1464,15 +1483,16 @@ export class RegistroVentaComponent implements OnInit {
               let ventrega = this.formf.entrega.value;
               let infoPro = this.selectPr.find(({ id }) => id === idprod);
               //console.log('infoPro: ' + JSON.stringify(infoPro))
+              
               if(frm == 'V'){
-                this.arrProducts.push({id: infoPro.id, codigo: infoPro.codigo, nombre: infoPro.producto, cantidad: cantpr, preoriginalvta:this.precvorig, preciovta: precvta, precio: prec, precioc:preco, pcdescln: vdesc, vdescln: vdslinea, importe:vimporte.toFixed(4), idalm:idalmc, almacen:nalmacen, entrega:ventrega, iduni:infoPro.iduni, idunis:idunis, multip:multip});
+                this.arrProducts.push({id: infoPro.id, codigo: infoPro.codigo, nombre: infoPro.producto, cantidad: cantpr, preoriginalvta:this.precvorig, preciovta: precvta, precio: prec, precioc:preco.toFixed(2), pcdescln: vdesc, vdescln: vdslinea, importe:vimporte.toFixed(4), idalm:idalmc, almacen:nalmacen, entrega:ventrega, iduni:infoPro.iduni, idunis:idunis, multip:multip});
               }else{
-                this.arrProductsc.push({id: infoPro.id, codigo: infoPro.codigo, nombre: infoPro.producto, cantidad: cantpr, preoriginalvta:this.precvorig, preciovta: precvta, precio: prec, precioc:preco, pcdescln: vdesc, vdescln: vdslinea, importe:vimporte.toFixed(4), idalm:idalmc, almacen:nalmacen, entrega:ventrega, iduni:infoPro.iduni, idunis:idunis, multip:multip});
+                this.arrProductsc.push({id: infoPro.id, codigo: infoPro.codigo, nombre: infoPro.producto, cantidad: cantpr, preoriginalvta:this.precvorig, preciovta: precvta, precio: prec, precioc:preco.toFixed(2), pcdescln: vdesc, vdescln: vdslinea, importe:vimporte.toFixed(4), idalm:idalmc, almacen:nalmacen, entrega:ventrega, iduni:infoPro.iduni, idunis:idunis, multip:multip});
               }
               if(this.postform == 'Edit'){
                 this.modetalle=true; this.dvbutton=true;
               }
-              //console.log('array products: ' + JSON.stringify(this.arrProducts))
+              console.log('array products: ' + JSON.stringify(this.arrProducts))
               this.selectAlm=[]; 
               this.dvDescpr=false; this.showProd=false;
               this.formf.fcal_id.setValue('')
