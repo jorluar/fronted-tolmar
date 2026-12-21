@@ -1,6 +1,6 @@
 //--Ruta backend corriendo en servidor
 export const global = {
-	url: 'http://192.168.1.100:5000/api/'
+	url: 'backend-tolmar-production.up.railway.app/api/'
 }
 
 //--Ruta backend corriendo en caja
