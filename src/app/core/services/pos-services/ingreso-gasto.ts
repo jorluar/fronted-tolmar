@@ -45,6 +45,13 @@ export class InGaService{
 
 		return this._http.get(this.url+'inga_showg', {headers: headers});
 	}
+
+	// Obtener todos las salidas tipo inversión
+	getInvr(): Observable<any>{
+		let headers = new HttpHeaders().set('Content-Type', 'application/json');
+
+		return this._http.get(this.url+'inga_showi', {headers: headers});
+	}
 	
 	//--Imprimir ticket comprobante de ingresos y gastos //   
 	ticket(dataVta: FormData): Observable<any>{

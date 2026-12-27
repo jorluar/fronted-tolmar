@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { globalb } from './api.global'; 
+import { global } from './api.global'; 
 
 @Injectable()
 
@@ -9,7 +9,7 @@ export class AsistenciaService{
 	public url: string;
 
 	constructor(public _http: HttpClient){
-		this.url = globalb.url;
+		this.url = global.url;
 	}
 
 	//--Registrar Asistencia--//

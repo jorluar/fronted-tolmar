@@ -11,15 +11,17 @@ import { AdvancedService } from './advanced.service';
 import { AdvancedServicecv } from './advancedcv.service'; 
 import { VentaService } from '../../core/services/pos-services/venta.service';
 import { UserService } from '../../core/services/pos-services/usuario.service'; 
+import { InGaService } from '../../core/services/pos-services/ingreso-gasto';
 import { Cierre } from '../../core/models/pos.models/cierre';
 import { Venta } from '../../core/models/pos.models/venta';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { IngresoGasto } from 'src/app/core/models/pos.models/ingreso-gasto';
 
 @Component({
   selector: 'app-cierre-caja',
   templateUrl: './cierre-caja.component.html',
   styleUrls: ['./cierre-caja.component.scss'],
-  providers: [UserService, VentaService, DecimalPipe, AdvancedServicecv, AdvancedService]
+  providers: [UserService, VentaService, InGaService, DecimalPipe, AdvancedServicecv, AdvancedService]
 })
 export class CierreCajaComponent implements OnInit {
   @ViewChildren(AdvancedSortableDirective) headers: QueryList<AdvancedSortableDirective>;
@@ -59,6 +61,7 @@ export class CierreCajaComponent implements OnInit {
     public formBuilder: FormBuilder,
     private _userService: UserService,
     private _ventaService: VentaService,
+    private _ingasto: InGaService,
     private _router: Router,
     public service: AdvancedService,
     public servicecv: AdvancedServicecv,
@@ -76,6 +79,7 @@ export class CierreCajaComponent implements OnInit {
         this.getDeventas();
         this.revCierreVentas();
         this.getCaja();
+        this.getInversion();
         this.getTotCajero(1, '');
         this.getAbonosCj();
         this._fetchData();
@@ -97,7 +101,7 @@ export class CierreCajaComponent implements OnInit {
       tbdescuento: [0],
       tbsubtotal: [0],
       tbisv: [0],
-      tbtotal: [0]
+      tbtotal: [0] 
     });
     this.CajeroVtaFrGr = this.formBuilder.group({
       caja2: [0],
@@ -117,6 +121,7 @@ export class CierreCajaComponent implements OnInit {
       ttransf: [0],
       tcheque: [0],
       tcaja: [0],
+      tcompras: [0],
       idcajaini: [0],
       fcus_id: [''],
       tovta: [0],
@@ -155,6 +160,19 @@ export class CierreCajaComponent implements OnInit {
             let vidcajaini = parseInt(response.idcaja);
             this.form.tcaja.setValue(vtotal.toFixed(2))
             this.form.idcajaini.setValue(vidcajaini)
+          }
+        }
+      });
+  }
+  /** Obtener total compras del dia */
+  getInversion(){
+    this._ingasto.getInvr().subscribe(
+      response => {
+        if(response.status == 'Success'){
+          //console.log('resp: ' + JSON.stringify(response))
+          if(response.type == 'Ok'){
+            let vtotal = parseFloat(response.total);
+            this.form.tcompras.setValue(vtotal.toFixed(2))
           }
         }
       });

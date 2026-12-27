@@ -128,15 +128,19 @@ export class ContabilidadComponent implements OnInit {
     if (this.ingastFrGr.invalid) {
       return;
     }else{
-      let vtitle='', btnconf='';
+      let vtitle='', btnconf='', vidt='del', vidt2='El';
       let vtipo = this.form.fces_tipo.value;
+      if(vtipo == 'Inversión'){
+        vidt=' de la';
+        vidt2='La';
+      }
       this.ingastFrGr.controls.fcus_id.setValue(this.idlogusr)
 
       if(this.postform == 'New'){
-        vtitle = 'Se procederá al registro del ' +vtipo;
+        vtitle = 'Se procederá al registro '+vidt+' ' +vtipo;
         btnconf = 'Si, Registrar!' 
       }else{
-        vtitle = 'Se procederá a la actualización del '+ vtipo;
+        vtitle = 'Se procederá a la actualización '+vidt+' '+ vtipo;
         btnconf = 'Si, Actualizar!' 
       }
 
@@ -166,7 +170,7 @@ export class ContabilidadComponent implements OnInit {
                   if(response.status == 'Success'){
                       swalWithBootstrapButtons.fire(
                         'Guardado!',
-                        'El '+vtipo+' se creó correctamente.!',
+                        ''+vidt2+ ''+vtipo+' se creó correctamente.!',
                         'success'
                       );
                   }
@@ -184,7 +188,7 @@ export class ContabilidadComponent implements OnInit {
                   if(response.status == 'Success'){
                     swalWithBootstrapButtons.fire(
                       'Actualizado!',
-                      'La información del '+vtipo+' se actualizó correctamente.!',
+                      'La información '+vidt+' '+vtipo+' se actualizó correctamente.!',
                       'success'
                     );
                   }
@@ -208,7 +212,7 @@ export class ContabilidadComponent implements OnInit {
         });
     }
   }
-  //--Modificar ingreso/gasto
+  //--Modificar ingreso/gasto/inversión
   editInGas(datr){
     this.postform='Edit';
     let vfecham = this.formatoFecha(datr.fces_fecha);
@@ -227,7 +231,7 @@ export class ContabilidadComponent implements OnInit {
     formData.append('ides', ides)
     this._ingresoGastoService.ticket(formData).subscribe(
       response => {
-        console.log('Comprobante enviadoa a imprimir! ');
+        console.log('Comprobante enviado a imprimir! ');
       },
       error => {
         console.log(error);
